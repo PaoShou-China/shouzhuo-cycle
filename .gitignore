@@ -1,0 +1,9 @@
+.env*
+*.sqlite*
+__pycache__/
+*.pyc
+cache/
+local/
+updated*.csv
+pvc_reference.csv
+*.token
