@@ -1,0 +1,13 @@
+{
+  "as_of":"2026-12-24", "demo":true, "basis":"虚构重资产行业，仅演示评分和预算上限",
+  "risk_clear":true, "history_ok":true,
+  "metrics":{
+    "loss_pct":47, "roe_rank":8, "margin_rank":9, "crisis":0,
+    "capacity_yoy":-6, "decline_months":4, "capex_yoy":-22,
+    "inventory_yoy":-8, "demand_minus_supply":4,
+    "drawdown_pct":63, "support_gap":7, "price_rank":8,
+    "range52_pct":31, "slope13_pct":-1, "position52_pct":21,
+    "pb":0.9, "pb_rank":8, "upside_pct":70,
+    "fund_rank":10, "turnover_rank":18, "reports_yoy":-16, "relative24_pp":-32
+  }
+}

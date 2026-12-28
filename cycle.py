@@ -1,0 +1,24 @@
+"""Short entry point for the bundled skill. Run python cycle.py --help."""
+import sys
+from pathlib import Path
+import runpy
+
+BASE = Path(__file__).resolve().parent / "skills/shouzhuo-cycle"
+ENTRY = {"sources":"query","price":"query","score":"score","collect":"collect",
+         "pvc":"pvc","import":"database"}
+if __name__ == "__main__":
+    op=sys.argv[1] if len(sys.argv)>1 else "-h"
+    if op not in ENTRY:
+        print("用法 python cycle.py <操作>\n"
+              "sources [关键词]                    数据源目录\n"
+              "price 关键词 --as-of 日期 [--last N]  统计局历史报价\n"
+              "score [快照.json]                   行业打分，默认虚构演示\n"
+              "collect [--output updated.csv]      下载近期统计局旬报\n"
+              "pvc                                另取第三方参考行情\n"
+              "import [文件.csv ...]               导入 sector.sqlite，默认离线样本")
+        sys.exit(0 if op in ("-h","--help") else 2)
+    if ENTRY[op]!="query":
+        sys.argv.pop(1)
+    if len(sys.argv)==1 and op in ("score","import"):
+        sys.argv.append(str(BASE/"assets"/("quotes.csv" if op=="import" else "demo.json")))
+    runpy.run_path(str(BASE/"scripts"/(ENTRY[op]+".py")),run_name="__main__")

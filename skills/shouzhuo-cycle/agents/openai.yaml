@@ -1,0 +1,4 @@
+interface:
+  display_name: "守拙号周期研究"
+  short_description: "按发布日期查询周期行业数据，核查供需、估值与分批投入条件"
+  default_prompt: "用 $shouzhuo-cycle 按月复核生猪、焦煤与 PVC 供需，列出数据缺口与来源。"
