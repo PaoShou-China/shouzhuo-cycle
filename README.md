@@ -1,5 +1,7 @@
 # 守拙号 · 周期行业研究
 
+[跨行业反转筛查、滚动检验与组合模拟](skills/shouzhuo-cycle/references/radar.md) · [滚动结果](examples/2026-12-29/radar/evaluation.csv)
+
 [全市场月度估值](skills/shouzhuo-cycle/references/universe.md) · [覆盖审计](examples/2026-12-29/universe/coverage.csv) · [六行业截面](examples/2026-12-29/universe/watch.csv)
 
 [免费历史估值与中国农业供需](skills/shouzhuo-cycle/references/free.md) · [实测覆盖](examples/2026-12-29/free-coverage.csv)

@@ -6,6 +6,7 @@ import runpy
 
 BASE = Path(__file__).resolve().parent / "skills/shouzhuo-cycle"
 ENTRY = {
+    "radar": "radar",
     "universe": "universe",
     "free": "free_history",
     "bridge": "bridge",
@@ -28,6 +29,7 @@ if __name__ == "__main__":
     if op not in ENTRY:
         print(
             "用法 python cycle.py <操作>\n"
+            "radar --help                    跨行业反转研究及历史检验\n"
             "universe --help                 全市场分行业月度估值\n"
             "free --help                     免费估值和中国供需历史库\n"
             "bridge --help                  产业缺口接口与公告检索\n"
