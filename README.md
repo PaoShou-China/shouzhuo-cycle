@@ -1,5 +1,7 @@
 # 守拙号 · 周期行业研究
 
+[历史覆盖核验](examples/2026-12-29/radar/vintage.csv) · [仓单状态](examples/2026-12-29/radar/receipts.csv) · [代表股周线](examples/2026-12-29/radar/representatives.csv)
+
 [跨行业反转筛查、滚动检验与组合模拟](skills/shouzhuo-cycle/references/radar.md) · [滚动结果](examples/2026-12-29/radar/evaluation.csv)
 
 [全市场月度估值](skills/shouzhuo-cycle/references/universe.md) · [覆盖审计](examples/2026-12-29/universe/coverage.csv) · [六行业截面](examples/2026-12-29/universe/watch.csv)

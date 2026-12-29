@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from panel import stamp, index
 from feeds import dump
+from vintage import vintage_audit, fit_weight, blend
 
 
 def reports(folder, cut):
@@ -206,7 +207,8 @@ def predict(a, t):
     return test.sort_values(["freq", "industry"], ascending=[False, True])
 
 
-def evaluate(a, end):
+def evaluate(a, end, forecast=None):
+    log = []
     out = []
     for t in range(a.t.min(), end - 3):
         if t % 4 == 3:
@@ -218,6 +220,8 @@ def evaluate(a, end):
         top = r.head(10).dropna(subset=["lag"])
         if valid.empty or top.empty:
             continue
+        weight = fit_weight(log, t)
+        log.append((t, valid))
         y = valid.lag > 0
         out.append(
             dict(
@@ -228,11 +232,16 @@ def evaluate(a, end):
                 hits=int((top.lag > 0).sum()),
                 precision=(top.lag > 0).mean(),
                 base=y.mean(),
+                weight=weight,
+                calibrated_brier=((blend(valid, weight) - y.astype(float)) ** 2).mean(),
                 baseline_brier=((valid.prior_rate - y.astype(float)) ** 2).mean(),
                 brier=((valid.freq - y.astype(float)) ** 2).mean(),
                 mae_quarters=(top.median_q - top.lag).where(top.lag > 0).abs().mean(),
             )
         )
+    if forecast is not None and not forecast.empty:
+        forecast["weight"] = fit_weight(log, end)
+        forecast["adjusted"] = blend(forecast, forecast.weight)
     return pd.DataFrame(out)
 
 
@@ -275,6 +284,7 @@ def technical(path, day):
         vol = 100 * w.volume.rank(pct=True).iloc[-1]
         dd = 100 * (price / w.close.max() - 1)
         out[code] = dict(
+            basis=z.basis.iloc[-1] if "basis" in z else "unadjusted",
             week=str(w.index[-1].date()),
             drawdown=dd,
             range52=span,
@@ -303,7 +313,8 @@ def refresh(a):
         raise ValueError("联网更新仅允许今日")
     a.fin = dest / "fin"
     download(a.fin, a.quarter, 32, a.day, False)
-    call("bridge", "history", "sz", "--day", a.day, "--out", dest / "classes")
+    a.classes = dest / "classes"
+    call("bridge", "history", "sh", "sz", "--day", a.day, "--out", dest / "classes")
     call("universe", "--bridge", dest / "classes", "--out", dest / "market")
     a.db = dest / "market/universe.sqlite"
     call(
@@ -328,16 +339,14 @@ def refresh(a):
         dest / "supply",
     )
     a.supply = dest / "supply.sqlite"
-    if a.map and not a.bars:
-        from feeds import Client, download_market
+    from watchdata import prepare
 
-        client = Client(dest / "quotes", True)
-        codes = pd.read_csv(a.map, dtype=str).code
-        download_market(client, {k: {} for k in codes}, a.day, "market")
-        client.save()
-        if client.errors:
-            raise ValueError(client.errors)
-        a.bars = dest / "quotes/bars.csv"
+    a.watch = dest / "watch"
+    prepare(a.watch, a.db, a.fin, a.quarter, a.day, a.map)
+    a.production = dest / "public.sqlite"
+    call(
+        "warehouse", "build", "--public", "--db", a.production, "--out", dest / "public"
+    )
 
 
 def review(root, current, t):
@@ -374,6 +383,7 @@ def portfolio(s, tech, mapping, limit):
     chosen = {}
     for r in mapping.sort_values("priority").itertuples():
         if r.code not in tech.index or r.industry not in s.index or pd.isna(r.chain):
+            chosen[r.code] = ("missing", 0)
             continue
         x = s.loc[r.industry]
         z = tech.loc[r.code]
@@ -398,7 +408,11 @@ def portfolio(s, tech, mapping, limit):
             action=(
                 ("watch" if not weight else "stage_6m")
                 if v[0] == "candidate"
-                else ("exit_review" if v[0] == "exit" else "no_entry")
+                else (
+                    "exit_review"
+                    if v[0] == "exit"
+                    else v[0] if v[0] == "missing" else "no_entry"
+                )
             ),
             target_pct=100 * weight if v[0] == "candidate" else 0,
             monthly_budget=limit * weight / 6 if v[0] == "candidate" else 0,
@@ -422,6 +436,9 @@ def main():
         p.add_argument("--" + k, type=Path)
     p.add_argument("--budget", type=float, default=100000)
     p.add_argument("--archive", type=Path, default=Path("local/radar"))
+    p.add_argument("--classes", type=Path)
+    p.add_argument("--production", type=Path)
+    p.add_argument("--watch", type=Path)
     p.add_argument("--quarter", required=True)
     p.add_argument(
         "--as-of",
@@ -451,6 +468,9 @@ def main():
         ):
             p.error("stale prices")
         frame, c = panel(db, data, t, day)
+        coverage = (
+            vintage_audit(db, a.fin, a.classes, a.day) if a.classes else pd.DataFrame()
+        )
     s = (
         frame[frame.t == t]
         .set_index("industry")
@@ -483,6 +503,7 @@ def main():
             raise ValueError("无可用供需快照")
         save("balance", balances)
     pred = predict(frame, t)
+    audit = evaluate(frame, t, pred)
     if not pred.empty:
         pred["window_start"] = pred.q25.map(
             lambda x: stamp(t + int(np.floor(x))) if pd.notna(x) else ""
@@ -502,6 +523,9 @@ def main():
                     "window_start",
                     "window_end",
                     "freq",
+                    "prior_rate",
+                    "weight",
+                    "adjusted",
                     "median_q",
                     "q25",
                     "q75",
@@ -509,14 +533,28 @@ def main():
                 ]
             ],
         )
-    audit = evaluate(frame, t)
+    save("vintage", coverage)
     save("evaluation", audit)
     save("elasticity", shocks(s).reset_index())
+    if a.watch:
+        from watchdata import industry, rows_for_week
+
+        receipts, prod = industry(a.watch / "receipts", a.day, a.production)
+        save("receipts", receipts)
+        save("production", prod)
+        reps = rows_for_week(a.watch, a.day, out / "weekly.csv")
+        a.bars = out / "weekly.csv"
     tech = technical(a.bars, a.day) if a.bars else pd.DataFrame()
+    if a.watch:
+        report = reps.join(tech.drop(columns="basis", errors="ignore"), on="code")
+        report["eligible"] = report.code.isin(tech.index) & report.basis.eq("qfqweek")
+        save("representatives", report)
     if not tech.empty:
         save("technical", tech.rename_axis("code").reset_index())
     save("review", review(a.archive, frame, t))
     if a.map:
+        if a.watch and "basis" in tech:
+            tech = tech[tech.basis.isin(["qfqweek", "em_qfq", "total_return"])]
         if tech.empty:
             raise ValueError("missing technical evidence")
         save(
@@ -528,7 +566,21 @@ def main():
                 a.budget,
             ),
         )
+    # Future evaluations can reconstruct the information actually stored on this run.
+    import shutil
+
+    frozen = out / "frozen"
+    frozen.mkdir()
+    inputs = [a.db, *a.fin.glob("ytd-*.csv")]
+    if a.classes:
+        inputs.extend(a.classes / k for k in ["history.csv", "sh.csv", "sz.csv"])
+    for f in inputs:
+        shutil.copyfile(f, frozen / f.name)
     info = dict(
+        frozen_hashes={
+            f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in frozen.iterdir()
+        },
+        captured_at=pd.Timestamp.now(tz="Asia/Shanghai").isoformat(),
         as_of=a.day,
         price_day=day,
         quarter=a.quarter,
@@ -537,6 +589,7 @@ def main():
         turn=int(s.turn.sum()),
         robust=int(s.robust.sum()),
         origins=len(audit),
+        strict_backtest="disabled: original vintages not established",
         warning="revised historical samples, not a trading backtest",
         hashes={
             f.name: hashlib.sha256(f.read_bytes()).hexdigest()
@@ -545,7 +598,17 @@ def main():
     )
     info["inputs"] = {
         k: str(getattr(a, k))
-        for k in ("db", "fin", "supply", "raw", "bars", "map")
+        for k in (
+            "db",
+            "fin",
+            "supply",
+            "raw",
+            "bars",
+            "map",
+            "watch",
+            "classes",
+            "production",
+        )
         if getattr(a, k)
     }
     dump(out / "done.json", info)

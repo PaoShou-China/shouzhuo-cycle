@@ -4,6 +4,7 @@ description: 查询中国周期行业价格、估值、企业困境和供需证�
 ---
 
 # 守拙号
+优先查看 radar 的 vintage、receipts、representatives 与 evaluation 覆盖和误差。blocked 样本不得报告严格胜率。区分代表股、行业指数与 ETF 代理。
 全市场综合筛选、跨行业修复、预测跟踪及组合模拟优先读 [综合研究](references/radar.md)，运行 scripts/radar.py。区分已修复与未来候选。资料不全时列缺项，不以类比频数作为胜率。
 全市场行业 PB、PE、破净率、负 PE 占比及历史分位查询优先读 [月度行业估值](references/universe.md)，先核查退市样本覆盖。
 免费历史估值、农业供需和库存消费比查询见 [免费历史库](references/free.md)。
