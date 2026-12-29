@@ -16,7 +16,7 @@ def weekly(code):
     url = (
         "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="
         + ticker
-        + ",week,,,240,qfq"
+        + ",week,,,600,qfq"
     )
     r = requests.get(url, timeout=18)
     r.raise_for_status()

@@ -31,7 +31,7 @@ code,period,known_at,field,value,source
 period 是观察期末，known_at 是该版本首次公开的北京时间，source 填可追溯的公告或档案索引。只有日期时按当日 23:59。修订追加新行。先按月末收盘 15:00 截断，再对每个字段每个期间取最后可见版本。直接指标按观察日有效 45 天，capex_yoy、margin_rank、loss_pct、roe_rank、fund_rank 有效 135 天。禁止回填未来值。输入者需核实时间戳和样本构成。
 
 - 直接指标采用[22 项定义](rules.md)。百分比写 8 表示 8%，估值写倍数。risk_clear 与 history_ok 均需经复核填 1，否则不新增。额外标志 exit_now、thesis_broken、capacity_rising、inventory_hot 取 0 或 1。product_rank 为价格分位，product_dd 为相对近一年高点的正回撤百分数。
-- 可提供月度原始值。roe、margin、pb、product 取 120 个月，fund_share、turnover_share 取 60 个月计算分位。capacity、inventory、capex、demand、supply、reports 取 13 个月计算同比。capex 和 reports 用滚动十二月合计。inventory 连续 15 个月可判断连续三月同比高于 15%。同字段每月末次观测参与，要求连续且末期距当月不超过一个月。直接指标优先。实物与金额单位不得混用。
+- 可提供月度原始值。roe、margin、pb、product、fund_share、turnover_share、价格分位均比较此前 120 个完整月与本期，合计需 121 个连续月值。capacity、inventory、capex、demand、supply、reports 取 13 个月计算同比。capex 和 reports 用滚动十二月合计。inventory 连续 15 个月可判断连续三月同比高于 15%。同字段每月末次观测参与，要求连续且末期距当月不超过一个月。直接指标优先。实物与金额单位不得混用。
 - ETF 收盘及每份分红构造含息序列。用 65 个完整周、120 个月、40 个季度及 24 个月基准差计算价格项。相对表现以 510300 含息收益近似。严格模式按[组合规则](rules.md)执行，持仓风险按月末检查。相关性不足时暂停第二项新增。同日卖出优先，多个买入按配置顺序。仓位上限限制新增，不强平价格漂移。退出向上取整手，首次部分退出后停止加仓。24、36 月的假设失效需提供 thesis_broken。12、18 月仅提示复核。
 
 ## 读回测结果

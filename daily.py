@@ -34,7 +34,22 @@ def verify(d, old, today):
     if any(not re.fullmatch(r"[0-9]{6}", x["industry"]) or not x["name"].strip()
            or x["day"] != d["day"] for x in rows):
         raise ValueError("invalid sector")
-    for key in ("pb", "pb_percentile", "margin0", "negative_pe_pct"):
+    if d.get("schema")==2:
+        from tenyear import monthly
+        for r in rows:
+            for col,k in enumerate(("pb","pe"),1):
+                count,rank,_=monthly(d["hist"].get(r["industry"],[]),d["day"],
+                                     r[k] if float(r["positive_"+k])>=5 else None,col)
+                if str(count)!=r[k+"_months"] or (float(r[k+"_percentile"]) if r[k+"_percentile"] else None)!=rank:
+                    raise ValueError("invalid ten-year rank")
+        if old.get("schema")==2:
+            for k in ("pb_percentile","pe_percentile"):
+                if sum(bool(x[k]) for x in rows)<.9*sum(bool(x[k]) for x in old["rows"]):
+                    raise ValueError("valuation coverage regression")
+        for f in d["forecast"]:
+            if f["window_start"] and not (today.isoformat()<f["window_start"]<=f["window_end"]<=(today+timedelta(days=366)).isoformat()):
+                raise ValueError("forecast outside next year")
+    for key in ("pb", "margin0", "negative_pe_pct"):
         if sum(bool(x[key]) for x in rows) < .9*sum(bool(x[key]) for x in old["rows"]):
             raise ValueError(key)
     if (len(d["evaluation"]) < 8 or not d["forecast"] or not d["vintage"]
@@ -69,27 +84,20 @@ def revalue(old, quotes, memberships, today):
         if not bucket:
             raise ValueError("missing industry " + key)
         fields = universe.values(bucket)
-        history = [r for r in result["hist"].get(key, []) if r[0][:7] < day[:7]]
-        vector = [v for _, v in history[-int(float(row["prior_months"]) or 0):]] if num(row["prior_months"]) else []
-        if day[:7] != old["day"][:7]:
-            vector = ([v for _, v in history[-1-len(vector):]]
-                      if num(row["positive_pb"]) >= 5 else [])
-        rank, gap = universe.trend(vector, fields["pb"]) if fields["positive_pb"] >= 5 else (None,None)
-        fields.update(pb_percentile=rank, pb_to_prior_median_pct=gap, prior_months=len(vector))
-        if fields["pb"] is not None:
-            history.append([day, round(fields["pb"],4)])
+        import tenyear
+        history = [r for r in result["hist"].get(key, []) if tenyear.month(day)-120<=tenyear.month(r[0])<tenyear.month(day)]
+        history.append([day,*[fields[k] if fields["positive_"+k]>=5 else None for k in ("pb","pe")]])
         result["hist"][key] = history
         row.update({k:str(round(v,5)) if v is not None else "" for k,v in fields.items()})
-        usable = num(row["paired"]) >= max(5, .8*len(bucket))
-        gate = usable and num(row["pb_percentile"]) <= 20 and num(row["pb"]) <= 1.5 and num(row["negative_pe_pct"]) >= 25
-        turn = gate and num(row["delta"]) > 0 and num(row["qoq"]) > 0 and num(row["breadth"]) >= 50
-        robust = turn and num(row["ex0"]) > num(row["ex1"]) and num(row["ex0"]) > num(row["ex4"])
-        row.update(day=day, usable=str(usable), gate=str(gate), turn=str(turn), robust=str(robust))
-    gates = {r["industry"]:r["gate"] for r in result["rows"]}
-    for f in result["forecast"]:
-        f["gate"] = gates[f["industry"]]
+        row.update(day=day, usable=str(num(row["paired"]) >= max(5, .8*len(bucket))))
+    import dashboard
+    from panel import stamp, index
+    elapsed = sum(stamp(index(old["quarter"])+j)<=today.isoformat() for j in range(1,5))
+    if old["forecast"] and elapsed != int(float(old["forecast"][0].get("offset",0))):
+        raise ValueError("new forward horizon requires full recalculation")
     result.update(day=day, updated=today.isoformat(), model_date=old.get("model_date", old["updated"]),
                   audit_date=old.get("audit_date", old["updated"]), representatives=[])
+    dashboard.annotate(result)
     return result
 
 
@@ -151,7 +159,7 @@ def collect(work, today):
     from feeds import read
     calendar = {r["day"][:7]:r["day"] for r in read(ROOT/"examples/2026-12-29/universe/coverage.csv")}
     calendar.update({d[:7]:d for points in json.loads(PUBLIC.read_text())["hist"].values()
-                     for d,_ in points if d > "2026-12-28"})
+                     for d,*_ in points if d > "2026-12-28"})
     try:
         calendar.update({s[:7]: s for s in map(str, ak.stock_index_pb_lg("沪深300")["日期"])
                          if "2018-01-01" <= s <= cut and s > calendar.get(s[:7],"")})

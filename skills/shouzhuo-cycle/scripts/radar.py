@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from panel import stamp, index
 from feeds import dump
+import tenyear
 from vintage import vintage_audit, fit_weight, blend
 
 
@@ -148,7 +149,15 @@ def event(path):
 features = ["delta", "qoq", "breadth", "yoy", "margin0"]
 
 
-def panel(db, data, end, day):
+def delay(t, as_of):
+    # Four quarter ends strictly after the research date. Exclude elapsed periods
+    # even if their statements have not been released yet.
+    if stamp(t)>as_of or stamp(t+4)<=as_of:
+        raise ValueError("stale or future financial anchor")
+    return sum(stamp(t+j) <= as_of for j in range(1,5))
+
+
+def panel(db, data, end, day, offset=0):
     dates = [
         x[0]
         for x in db.execute(
@@ -169,9 +178,10 @@ def panel(db, data, end, day):
         parts.append(s.assign(t=t).reset_index())
     a = pd.DataFrame.from_records([rec for r in parts for rec in r.to_dict("records")])
     f = a[a.usable].set_index(["industry", "t"])
+    a["offset"] = offset
     for j in range(1, 5):
         a["lead" + str(j)] = f.delta.reindex(
-            pd.MultiIndex.from_arrays([a.industry, a.t + j])
+            pd.MultiIndex.from_arrays([a.industry, a.t + j + offset])
         ).values
     leads = ["lead" + str(i) for i in range(1, 5)]
     a["lag"] = a[leads].apply(
@@ -182,7 +192,8 @@ def panel(db, data, end, day):
 
 def predict(a, t):
     b = a[a.usable].dropna(subset=features)
-    train = b[(b.t + 4 < t) & (b.delta <= 0) & b.lag.notna()]
+    offset = int(a.offset.iloc[0]) if "offset" in a else 0
+    train = b[(b.t + 4 + offset < t) & (b.delta <= 0) & b.lag.notna()]
     test = b[(b.t == t) & (b.delta <= 0)].copy()
     if len(train) < 50 or test.empty:
         return pd.DataFrame()
@@ -210,7 +221,8 @@ def predict(a, t):
 def evaluate(a, end, forecast=None):
     log = []
     out = []
-    for t in range(a.t.min(), end - 3):
+    offset = int(a.offset.iloc[0]) if "offset" in a else 0
+    for t in range(a.t.min(), end - 3 - offset):
         if t % 4 == 3:
             continue
         r = predict(a, t)
@@ -221,7 +233,7 @@ def evaluate(a, end, forecast=None):
         if valid.empty or top.empty:
             continue
         weight = fit_weight(log, t)
-        log.append((t, valid))
+        log.append((t + offset, valid))
         y = valid.lag > 0
         out.append(
             dict(
@@ -281,7 +293,15 @@ def technical(path, day):
         base = lows[lows.index <= w.index[-1]].tail(8).min()
         dist = 100 * (price / base - 1)
         span = 100 * (w.close.tail(52).max() / w.close.tail(52).min() - 1)
-        vol = 100 * w.volume.rank(pct=True).iloc[-1]
+        end = w.index[-1]
+        begin = end - pd.DateOffset(years=10)
+        full = weekly.dropna(subset=["close"])
+        ref = full[(full.index>=begin) & (full.index<end)].volume
+        vol = None
+        if (len(ref)>=480 and ref.index[0]<=begin+pd.Timedelta(days=14)
+                and ref.index[-1]>=end-pd.Timedelta(days=21)
+                and ref.index.to_series().diff().max()<=pd.Timedelta(days=21)):
+            vol = tenyear.percentile(ref.tolist(),w.volume.iloc[-1])
         dd = 100 * (price / w.close.max() - 1)
         out[code] = dict(
             basis=z.basis.iloc[-1] if "basis" in z else "unadjusted",
@@ -291,7 +311,7 @@ def technical(path, day):
             distance=dist,
             volume_rank=vol,
             base_ok=(-5 <= dist <= 10 and span <= 45 and dd <= -30),
-            quiet=vol <= 20,
+            quiet=vol is not None and vol <= 20,
         )
     return pd.DataFrame.from_dict(out, orient="index")
 
@@ -358,13 +378,14 @@ def review(root, current, t):
         for r in old.itertuples():
             if r.t >= t:
                 continue
+            start = r.t + getattr(r,"offset",0)
             path = current[
                 (current.industry == r.industry)
-                & (current.t > r.t)
-                & (current.t <= r.t + 4)
+                & (current.t > start)
+                & (current.t <= start + 4)
                 & current.usable
             ].sort_values("t")
-            if list(path.t) != list(range(int(r.t) + 1, int(r.t) + 5)):
+            if list(path.t) != list(range(int(start) + 1, int(start) + 5)):
                 continue
             logs.append(
                 dict(
@@ -467,7 +488,17 @@ def main():
             or (date.fromisoformat(a.day) - date.fromisoformat(day)).days > 40
         ):
             p.error("stale prices")
-        frame, c = panel(db, data, t, day)
+        offset = delay(t, a.day)
+        frame, c = panel(db, data, t, day, offset)
+        series = tenyear.history(db,day)
+        current = frame.t == t
+        for i,row in frame[current].iterrows():
+            for key,v in tenyear.ranks(series.get(row.industry,[]),row).items():
+                frame.loc[i,key]=v if v is not None else np.nan
+        gate = frame.usable & (frame.pb_percentile<=20) & (frame.pb<=1.5) & (frame.negative_pe_pct>=25)
+        frame["gate"] = gate
+        frame["turn"] = gate & (frame.delta>0) & (frame.qoq>0) & (frame.breadth>=50)
+        frame["robust"] = frame.turn & (frame.ex0>frame.ex1) & (frame.ex0>frame.ex4)
         coverage = (
             vintage_audit(db, a.fin, a.classes, a.day) if a.classes else pd.DataFrame()
         )
@@ -506,11 +537,16 @@ def main():
     audit = evaluate(frame, t, pred)
     if not pred.empty:
         pred["window_start"] = pred.q25.map(
-            lambda x: stamp(t + int(np.floor(x))) if pd.notna(x) else ""
+            lambda x: stamp(t + offset + int(np.floor(x))) if pd.notna(x) else ""
         )
         pred["window_end"] = pred.q75.map(
-            lambda x: stamp(t + int(np.ceil(x))) if pd.notna(x) else ""
+            lambda x: stamp(t + offset + int(np.ceil(x))) if pd.notna(x) else ""
         )
+        pred["lift_pp"] = 100*(pred.adjusted-pred.prior_rate)
+        pred["candidate"] = (pred.adjusted.round(5)>pred.prior_rate.round(5)) & (pred.window_start>a.day)
+        pred = pred.sort_values(["adjusted","freq","industry"],ascending=[False,False,True])
+        save("forward",pred.loc[pred.candidate,["industry","name","adjusted","prior_rate","lift_pp",
+             "hits","neighbors","window_start","window_end","pb_percentile","pe_percentile","gate"]])
         save(
             "forecast",
             pred[
@@ -518,6 +554,7 @@ def main():
                     "industry",
                     "name",
                     "t",
+                    "offset",
                     "hits",
                     "neighbors",
                     "window_start",
@@ -526,6 +563,8 @@ def main():
                     "prior_rate",
                     "weight",
                     "adjusted",
+                    "candidate",
+                    "lift_pp",
                     "median_q",
                     "q25",
                     "q75",

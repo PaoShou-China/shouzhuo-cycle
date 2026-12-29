@@ -152,14 +152,17 @@ class TimeTests(unittest.TestCase):
                 supply=100,
             )
         a = Evidence(x).snapshot(A, "2023-12-29")
-        self.assertAlmostEqual(a["pb_rank"], 100 / 120)
-        self.assertAlmostEqual(a["upside_pct"], 5950)
+        self.assertNotIn("pb_rank",a)
+        x.extend(facts("2013-12-28",pb=121))
+        a=Evidence(x).snapshot(A,"2023-12-29")
+        self.assertEqual(a["pb_rank"],0)
+        self.assertAlmostEqual(a["upside_pct"],6050)
         self.assertEqual(a["decline_months"], 12)
         self.assertGreater(a["demand_minus_supply"], 0)
         self.assertNotIn("pb_rank", Evidence(x[4:]).snapshot(A, "2023-12-29"))
 
     def test_technical(self):
-        data = market("2014-01-01", "2023-12-29")
+        data = market("2013-12-01", "2023-12-29")
         for i, d in enumerate(data[A]):
             data[A][d] = data[B][d] = (10 + i, 1, 0)
         h = features(data)

@@ -37,7 +37,10 @@ def pct(v, base):
 
 
 def rank(seq):
-    return 100 * sum(x <= seq[-1] for x in seq) / len(seq)
+    if len(seq)<121:
+        raise ValueError("need current value and prior 120 months")
+    v=seq[-121:-1]
+    return 100 * (sum(x<seq[-1] for x in v)+.5*v.count(seq[-1]))/120
 
 
 def month(s):
@@ -106,16 +109,16 @@ class Evidence:
         for k, n, out in [
             ("roe", 120, "roe_rank"),
             ("margin", 120, "margin_rank"),
-            ("fund_share", 60, "fund_rank"),
-            ("turnover_share", 60, "turnover_rank"),
+            ("fund_share", 120, "fund_rank"),
+            ("turnover_share", 120, "turnover_rank"),
             ("pb", 120, "pb_rank"),
             ("product", 120, "product_rank"),
         ]:
-            a = seq(k, n)
+            a = seq(k, n+1)
             if a:
                 m.setdefault(out, rank(a))
                 if k == "pb" and min(a) > 0:
-                    m.setdefault("upside_pct", pct(median(a), a[-1]))
+                    m.setdefault("upside_pct", pct(median(a[:-1]), a[-1]))
         for k in ["capacity", "inventory", "capex", "demand", "supply", "reports"]:
             a = seq(k, 13)
             if a and a[0] > 0:
@@ -206,7 +209,9 @@ def technical(history, code, day, benchmark):
                 position52_pct=100 * ((a[-1] - lo) / (hi - lo)),
             )
     if len(m) >= 120 and all(i in months for i in range(month(day) - 119, month(day) + 1)):
-        r.update(drawdown_pct=-pct(m[-1], max(m[-120:])), price_rank=rank(m[-120:]))
+        r.update(drawdown_pct=-pct(m[-1], max(m[-120:])))
+        if len(m)>=121 and month(day)-120 in months:
+            r["price_rank"]=rank(m[-121:])
     if len(q) >= 40 and all(
         i in quarters for i in range((month(day) + 1) // 3 - 40, (month(day) + 1) // 3)
     ):

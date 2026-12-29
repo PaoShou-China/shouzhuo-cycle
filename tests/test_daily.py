@@ -28,9 +28,9 @@ class Daily(unittest.TestCase):
                 verify(dict(self.old, **changes), self.old, self.day)
 
     def test_reprice(self):
-        row = dict(industry="123456",paired="6",prior_months="36",positive_pb="6",
+        row = dict(industry="123456",paired="6",prior_months="120",positive_pb="6",
                    delta="1",qoq="2",breadth="60",ex0="3",ex1="2",ex4="1")
-        history = [[f"{year}-{m:02}-10",2] for year in range(2023,2026) for m in range(1,13)]
+        history = [[f"{year}-{m:02}-10",2] for year in range(2016,2026) for m in range(1,13)]
         old = dict(day="2026-01-01",quarter="2025-09-30",updated="2026-01-02",rows=[row],
                    hist={"123456":history+[["2026-01-01",.5]]},forecast=[])
         prices = [dict(TRADE_DATE="2026-01-05",SECURITY_CODE=str(i),PB_MRQ=1,PE_TTM=-5)
@@ -39,7 +39,7 @@ class Daily(unittest.TestCase):
                   for i in range(6)]
         new = revalue(old,prices,groups,date(2026,1,5))
         self.assertEqual(new["rows"][0]["robust"],"True")
-        self.assertEqual(len(new["hist"]["123456"]),37)
+        self.assertEqual(len(new["hist"]["123456"]),121)
         self.assertEqual(new["model_date"],"2026-01-02")
         with self.assertRaises(ValueError):
             revalue(new,prices,groups,date(2026,1,6))

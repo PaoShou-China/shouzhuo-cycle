@@ -85,7 +85,8 @@ def values(group):
 
 
 def trend(history, x):
-    if x is None or x <= 0 or len(history) < 36:
+    history = history[-120:]
+    if x is None or x <= 0 or len(history) < 120:
         return None, None
     return round(
         100 * (sum(y < x for y in history) + 0.5 * history.count(x)) / len(history), 2
@@ -185,7 +186,7 @@ def generate(root, history, sz, days, out):
                         industry=k,
                         name=names.get(k, "") if day >= "2021-07-30" else "",
                         **r,
-                        prior_months=len(h),
+                        prior_months=min(120,len(h)),
                         pb_percentile=rank,
                         pb_to_prior_median_pct=gap,
                     )

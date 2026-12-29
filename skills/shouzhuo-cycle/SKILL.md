@@ -4,6 +4,9 @@ description: 查询中国周期行业价格、估值、企业困境和供需证�
 ---
 
 # 守拙号
+
+默认筛选未来十二个月可能出现经营反转的行业。先读 radar 的 forward.csv，再用 forecast.csv 对照历史基准及确认窗口。无可用行业时报告空集。screen.csv 的 gate、turn 和 robust 只说明估值和当前财务状态，不可作为未来反转排名。每个历史分位用十年数据，缺期须标明，不能用较短样本替代。行业分类回溯仅限当前估值描述。所有候选均需说明校准误差和未披露财报的影响。
+
 优先查看 radar 的 vintage、receipts、representatives 与 evaluation 覆盖和误差。blocked 样本不得报告严格胜率。区分代表股、行业指数与 ETF 代理。
 全市场综合筛选、跨行业修复、预测跟踪及组合模拟优先读 [综合研究](references/radar.md)，运行 scripts/radar.py。区分已修复与未来候选。资料不全时列缺项，不以类比频数作为胜率。
 全市场行业 PB、PE、破净率、负 PE 占比及历史分位查询优先读 [月度行业估值](references/universe.md)，先核查退市样本覆盖。
@@ -29,7 +32,7 @@ description: 查询中国周期行业价格、估值、企业困境和供需证�
 
 ## 未来一年行业反转与弹性
 
-先读[反转研究说明](references/reversal.md)。询问哪些行业可能反转、全市场找机会或未来一年候选时，优先使用 radar，缺分行业估值库时可降级使用 scan。指定行业、问底部时间、何时扭亏或修复空间时，使用 turn。默认研究归母净利率的经营拐点。用户问商品价格、ETF 或个股时另行分析相应数据，不用盈利窗口代替股价或现货拐点。
+先以 radar 的 forward.csv 做主筛。下列[反转研究说明](references/reversal.md)只用于补充交叉核验。询问哪些行业可能反转、全市场找机会或未来一年候选时，优先使用 radar，缺分行业估值库时可降级使用 scan。指定行业、问底部时间、何时扭亏或修复空间时，使用 turn。默认研究归母净利率的经营拐点。用户问商品价格、ETF 或个股时另行分析相应数据，不用盈利窗口代替股价或现货拐点。
 
 1. 从本目录执行 `python scripts/turns.py scan --fetch --dir 工作目录/季度 --out 工作目录/筛选`。已有本期扫描时用其 panel.csv。离线教学可用 assets/reversal/panel.csv，标明 2026-12-29 截止。用户要求最新而当前抓取失败时，说明缺口。
 2. 单行业用 `python scripts/turns.py turn 行业名 --panel 工作目录/筛选/panel.csv --out 工作目录/研究`。严格区分宽行业与具体品种。核查公司范围，纯品种研究优先构建可追溯的 --codes 样本。无可比样本时只给达标需要的改善幅度。

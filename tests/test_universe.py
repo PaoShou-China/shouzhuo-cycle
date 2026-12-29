@@ -23,6 +23,6 @@ class Universe(unittest.TestCase):
         self.assertIsNone(values([(None, -1)])["pe"])
 
     def test_history(self):
-        self.assertEqual(trend([1] * 35, 2), (None, None))
-        self.assertEqual(trend([2] * 36, 1), (0, 100))
-        self.assertEqual(trend([2] * 36, 2), (50, 0))
+        self.assertEqual(trend([1] * 119, 2), (None, None))
+        self.assertEqual(trend([2] * 120, 1), (0, 100))
+        self.assertEqual(trend([2] * 120, 2), (50, 0))
