@@ -1,0 +1,15 @@
+{
+  "cut": "2026-12-29",
+  "quarter": "2026-09-30",
+  "groups": 129,
+  "companies": 5588,
+  "macro": 1876,
+  "hog_weeks": 8,
+  "linked": 45,
+  "matched": {
+    "book_inventory": 5352,
+    "capex": 5496,
+    "ocf": 5532
+  },
+  "errors": []
+}

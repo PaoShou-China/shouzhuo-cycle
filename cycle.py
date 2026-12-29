@@ -6,6 +6,8 @@ import runpy
 
 BASE = Path(__file__).resolve().parent / "skills/shouzhuo-cycle"
 ENTRY = {
+    "enrich": "enrich",
+    "sw": "sw",
     "scan": "turns",
     "turn": "turns",
     "backtest": "pipeline",
@@ -22,6 +24,8 @@ if __name__ == "__main__":
     if op not in ENTRY:
         print(
             "用法 python cycle.py <操作>\n"
+            "enrich --dir 季度目录 --out 目录    行业资本开支、存货和月度证据\n"
+            "sw 指数代码 --out 目录              申万估值与历史成分（需授权）\n"
             "scan --fetch --out 目录            全行业未来四季度盈利修复筛查\n"
             "turn 行业 --out 目录               转折窗口、利润及估值情景\n"
             "sync [--only market]               行情、行业与全市场财务快照\n"

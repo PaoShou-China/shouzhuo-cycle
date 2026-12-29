@@ -450,6 +450,7 @@ def main():
             help="采集季度数。默认20，增加到32可做滚动诊断，当期模型最多使用20季",
         )
         a.add_argument("--panel", type=Path, help="scan 生成的 panel.csv，连同 meta.json 使用")
+        a.add_argument("--context", type=Path, help="enrich 输出目录，须与研究截止日一致")
         a.add_argument("--fetch", action="store_true")
         a.add_argument("--cache", action="store_true")
     args = p.parse_args()
@@ -560,6 +561,10 @@ def main():
         for row in scenarios_out:
             v = row["market_change_pct"]
             msg += f"|{row['case']}|{row['profit_yi']}|{row['increment_yi']}|{v if v is not None else '—'}|\n"
+    if args.context:
+        from enrich import attach
+
+        msg += attach(out, result, args.context, cut)
     (out / "report.md").write_text(msg, encoding="utf8")
     print(msg)
 

@@ -1,6 +1,6 @@
 # 数据入口
 
-共 52 项。用浏览器页面搜索行业、指标或代码，也可在仓库根目录运行 `python cycle.py sources 焦煤`。
+共 56 项。用浏览器页面搜索行业、指标或代码，也可在仓库根目录运行 `python cycle.py sources 焦煤`。
 
 D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存资本开支 · D7 关注度 · D8 企业风险 · D9 宏观 · D10 个人账户。
 
@@ -13,6 +13,9 @@ D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存
 | [国家统计局最新发布](https://www.stats.gov.cn/sj/zxfb/) | D4 D5 D6 D9 工业 生猪 焦煤 PVC | 脚本 | collect.py 采集生产资料旬报，工业利润与产能利用率须另查 |
 | [塑价365](https://pla365.com/pvc/) | D5 PVC | 脚本 | pvc.py 现货与主连分开，未知首次发布时间 |
 | 行业与行情批量采集 | D1 D3 D4 采集 回测 | 脚本 | sync 采集 ETF 行情分红、财报、产业数据并记录来源 |
+| 行业可比财报 | D3 D6 资本开支 现金流 库存 | 脚本 | enrich 从东方财富两张财务表计算资本开支、经营现金流、账面存货 |
+| [统计局月度工业数据](https://www.stats.gov.cn/sj/zxfbhjd/) | D4 D5 增加值 PPI 利润 | 脚本 | enrich 按发布时间抓取行业利润、出厂价格、增加值和主要产品产量 |
+| [畜产品和饲料周报](https://xmsyj.moa.gov.cn/jcyj/) | D4 D5 生猪 豆粕 玉米 | 脚本 | enrich 采集日、生猪、仔猪、猪肉、玉米、豆粕、育肥猪配合饲料 |
 
 ## 公开查询与文档
 
@@ -71,6 +74,7 @@ D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存
 | [Clarksons](https://www.clarksons.net/) | D4 D6 航运 | 授权 | 订单簿、运力、交付 |
 | [百度指数](https://index.baidu.com/) | D7 情绪 | 授权 | 行业搜索量、关键词热度 |
 | [北航图书馆 CSMAR 说明](https://lib.buaa.edu.cn/db/detail?id=244) | D1 D3 金融 | 授权 | 查试用期限及允许用途，不能假定有持续权限 |
+| [申万指数日行情](https://tushare.pro/document/2?doc_id=327) | D1 D2 申万 PB PE | 令牌 | sw_daily 历史指数收盘、PB、PE、成交额、市值，账户权限待验证 |
 
 ## 本地账本
 

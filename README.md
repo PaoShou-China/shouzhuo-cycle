@@ -2,7 +2,21 @@
 
 查询生猪、焦煤和 PVC 的历史报价，查找产业数据，按当时可见的证据检验周期定投条件。适合月度复盘和研究，不接券商账户。
 
-[52 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
+[56 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
+
+## 给扫描报告补充财务与产业证据
+
+[接口与缺口](skills/shouzhuo-cycle/references/connectors.md) · [全行业财务](examples/2026-12-29/supplement/accounts.csv) · [交叉核对](examples/2026-12-29/supplement/context.csv) · [扫描示例](examples/2026-12-29/supplement/scan.md) · [养殖业示例](examples/2026-12-29/supplement/hog.md)
+
+从最近一次 scan --fetch 生成的季度原始目录执行 enrich。也可以用以下离线示例先核对 2026-12-29 的月报、周报与季度财务。新增证据单列展示，保留原模型的筛选门槛。
+
+```bash
+python cycle.py turn 油服工程 --panel skills/shouzhuo-cycle/assets/reversal/panel.csv --context examples/2026-12-29/supplement --out local/oil-check
+python cycle.py enrich --dir local/quarters --out local/plus
+python cycle.py scan --panel local/fresh/panel.csv --context local/plus --out local/checked-screen
+```
+
+第二、三行需先执行下节联网采集。申万指数行情和成分接口需本机授权，当前仅完成离线响应测试。
 
 ## 一年内哪些行业值得跟踪，拐点后能修复多少
 
@@ -75,7 +89,7 @@ python -m unittest discover -s tests -v
 ## 数据范围与限制
 
 - 国家统计局流通领域旬报覆盖 2025 年 1 月上旬至 2026 年 12 月中旬，67 期、3350 条有效报价。另记 33 个 PVC 空值及 4 个节假日未发布旬期。查询要求给出截止时间，返回样本中最后可见的记录，不保证覆盖查询日的最新市场状况。
-- 52 项目录包含可执行采集器和人工查询入口，部分历史指标需另接授权数据。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
+- 56 项目录包含可执行采集器和人工查询入口，部分历史指标需另接授权数据。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
 - `score` 读取 22 个预先核实的指标，省略输入文件时只使用[模拟快照](skills/shouzhuo-cycle/assets/demo.json)。不要将样例中的假设填入实盘。程序未自动采齐完整财务和供需指标，行业分数不能证明预期收益、三年胜率或回撤上限。
 - 默认不开定时任务，不保存账号、个人仓位和商业研报。请按来源许可使用。更改来源表后执行 `python tools/catalog.py` 重新生成目录。
 

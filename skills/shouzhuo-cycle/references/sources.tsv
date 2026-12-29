@@ -51,3 +51,7 @@ D1 D3 D4 采集 回测	行业与行情批量采集	脚本	scripts/pipeline.py	sy
 D4 粮食种子 玉米	农业农村部 CASDE	官网	https://scs.moa.gov.cn/jcyj/	中国玉米供需平衡表 种子用量 估计与预测
 D5 中药材 亳州	药通网	网页	https://www.yt1998.com/	亳州中药材价格大盘指数 地区周报
 D3 业绩报表	东方财富财报	网页	https://data.eastmoney.com/bbsj/	业绩报表 归母净利润 行业分类
+D3 D6 资本开支 现金流 库存	行业可比财报	脚本	scripts/enrich.py	enrich 从东方财富两张财务表计算资本开支、经营现金流、账面存货
+D4 D5 增加值 PPI 利润	统计局月度工业数据	脚本	https://www.stats.gov.cn/sj/zxfbhjd/	enrich 按发布时间抓取行业利润、出厂价格、增加值和主要产品产量
+D4 D5 生猪 豆粕 玉米	畜产品和饲料周报	脚本	https://xmsyj.moa.gov.cn/jcyj/	enrich 采集日、生猪、仔猪、猪肉、玉米、豆粕、育肥猪配合饲料
+D1 D2 申万 PB PE	申万指数日行情	令牌	https://tushare.pro/document/2?doc_id=327	sw_daily 历史指数收盘、PB、PE、成交额、市值，账户权限待验证
