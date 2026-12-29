@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "verb": "backtest",
+    "start": "2023-08-18",
+    "end": "2026-12-28",
+    "mode": "all",
+    "evidence": "[]",
+    "fee": "3",
+    "slippage": "5",
+    "capital": "100000",
+    "lot": "100",
+    "rolling": "36",
+    "out": "local/real",
+    "demo": "False",
+    "dir": "local/snapshot",
+    "universe": "skills/shouzhuo-cycle/assets/universe.json"
+  },
+  "config": {
+    "159865": {
+      "sector": "生猪养殖",
+      "label": "国泰中证畜牧养殖",
+      "group": "农业",
+      "stocks": [
+        "002714",
+        "300498"
+      ]
+    },
+    "159698": {
+      "sector": "粮食种子",
+      "label": "鹏华国证粮食产业",
+      "group": "农业",
+      "stocks": [
+        "000998",
+        "002041"
+      ]
+    },
+    "560080": {
+      "sector": "中药材",
+      "label": "汇添富中证中药",
+      "group": "医药",
+      "stocks": [
+        "600750",
+        "600129"
+      ]
+    },
+    "510300": {
+      "sector": "基准",
+      "label": "华泰柏瑞沪深300",
+      "group": "市场",
+      "stocks": []
+    }
+  },
+  "comment": "严格版没有成交，不能估计其胜率。",
+  "windows": 20,
+  "evidence_rows": 0,
+  "source_bars": "local/snapshot/bars.csv",
+  "hashes": {
+    "local/snapshot/bars.csv": "4d4d4b9fbcc741dc82721e68f61e2ca9afb56002f28c524fbb9f7a66690bfa01",
+    "skills/shouzhuo-cycle/assets/universe.json": "00d3cff15fd38c8dff6c54ac7b053c120d636a659507dc0278db66bb77edc073"
+  }
+}

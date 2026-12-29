@@ -47,3 +47,7 @@ D4 D6 钢铁 焦煤	中钢协	官网	https://www.chinaisa.org.cn/	重点钢企�
 D7 情绪	百度指数	授权	https://index.baidu.com/	行业搜索量、关键词热度
 D7 研报	研报中心	网页	https://data.eastmoney.com/report/	行业周报、研报数量、报告原始发布日期
 D1 D3 金融	北航图书馆 CSMAR 说明	授权	https://lib.buaa.edu.cn/db/detail?id=244	查试用期限及允许用途，不能假定有持续权限
+D1 D3 D4 采集 回测	行业与行情批量采集	脚本	scripts/pipeline.py	sync 采集 ETF 行情分红、财报、产业数据并记录来源
+D4 粮食种子 玉米	农业农村部 CASDE	官网	https://scs.moa.gov.cn/jcyj/	中国玉米供需平衡表 种子用量 估计与预测
+D5 中药材 亳州	药通网	网页	https://www.yt1998.com/	亳州中药材价格大盘指数 地区周报
+D3 业绩报表	东方财富财报	网页	https://data.eastmoney.com/bbsj/	业绩报表 归母净利润 行业分类

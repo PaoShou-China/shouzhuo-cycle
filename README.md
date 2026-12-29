@@ -2,7 +2,29 @@
 
 查询生猪、焦煤和 PVC 的历史报价，查找产业数据，按当时可见的证据检验周期定投条件。适合月度复盘和研究，不接券商账户。
 
-[48 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
+[52 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
+
+## 行业采集与历史回测
+
+[三行业教学](skills/shouzhuo-cycle/references/industries.md) · [采集和回测手册](skills/shouzhuo-cycle/references/pipeline.md) · [2026-12-28 结果](examples/2026-12-28) · [指标缺口](examples/2026-12-28/missing.csv)
+
+```bash
+python skills/shouzhuo-cycle/scripts/demo_replay.py --dir local/demo
+python cycle.py sync --dir local/snapshot --quarter 2026-09-30 --as-of 2026-12-28
+python cycle.py backtest --dir local/snapshot --out local/real --start 2023-08-18 --end 2026-12-28 --rolling 36
+```
+
+第一行离线验证分批退出，后两行采集和回测。更新时另选空目录。2026 年三季度财务截面覆盖 5,588 家 A 股公司，128 个具名行业及未分类组。另有 6 家公司三表、4 只 ETF 行情及 3 个产业的公开观测。随库提供汇总、输入哈希与窗口结果，原始行情保留在本地。实际重新下载可能受修订及接口变化影响。
+
+| 814 个共同交易日 | 成交笔数 | 累计收益 | 最大回撤 | 平均仓位 |
+|---|---:|---:|---:|---:|
+| 严格版 | 0 | 无法评价 | — | 0% |
+| 回撤买入 | 31 | −11.58% | 17.46% | 57.00% |
+| 十期定投 | 30 | −12.72% | 23.38% | 77.16% |
+| 一次持有 | 3 | −16.79% | 23.47% | 87.90% |
+| 沪深 300 ETF | 1 | +9.96% | 21.03% | 95.53% |
+
+缺少时点可核实的长期估值、机构关注度和供需历史，严格版最高加权覆盖 18%，低于 95% 门槛。其余四行是对照实验。基金只能近似表达行业，不能用对照结果证明严格版胜率。
 
 ## 30 秒试跑
 
@@ -39,8 +61,8 @@ python -m unittest discover -s tests -v
 ## 数据范围与限制
 
 - 国家统计局流通领域旬报覆盖 2025 年 1 月上旬至 2026 年 12 月中旬，67 期、3350 条有效报价。另记 33 个 PVC 空值及 4 个节假日未发布旬期。查询要求给出截止时间，返回样本中最后可见的记录，不保证覆盖查询日的最新市场状况。
-- 48 项目录中，两个程序能直接抓取指定网页。其他入口需自行查询或按权限接入。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
-- `score` 读取 23 个预先核实的指标，省略输入文件时只使用[模拟快照](skills/shouzhuo-cycle/assets/demo.json)。不要将样例中的假设填入实盘。程序未自动采齐完整财务和供需指标，行业分数不能证明预期收益、三年胜率或回撤上限。
+- 52 项目录包含可执行采集器和人工查询入口，部分历史指标需另接授权数据。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
+- `score` 读取 22 个预先核实的指标，省略输入文件时只使用[模拟快照](skills/shouzhuo-cycle/assets/demo.json)。不要将样例中的假设填入实盘。程序未自动采齐完整财务和供需指标，行业分数不能证明预期收益、三年胜率或回撤上限。
 - 默认不开定时任务，不保存账号、个人仓位和商业研报。请按来源许可使用。更改来源表后执行 `python tools/catalog.py` 重新生成目录。
 
 ## 追加到本地数据库

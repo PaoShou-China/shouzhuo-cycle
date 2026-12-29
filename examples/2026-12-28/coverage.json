@@ -1,0 +1,20 @@
+{
+  "as_of": "2026-12-28",
+  "requested": "all",
+  "bars": 6792,
+  "statements": 519,
+  "industry_observations": 12,
+  "2026-09-30": {
+    "records": {
+      "2026-09-30": 5897,
+      "2025-12-31": 11510,
+      "2025-09-30": 6046
+    },
+    "companies": 5588,
+    "groups": 129,
+    "valid": 5588,
+    "checked": 6
+  },
+  "sample_rows": 237,
+  "errors": []
+}
