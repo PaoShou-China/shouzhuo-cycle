@@ -1,0 +1,30 @@
+name: Historical valuation backfill
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [history/collect.py]
+permissions:
+  contents: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install akshare
+      - uses: actions/cache@v4
+        with:
+          path: local/early
+          key: sample-history-${{ github.run_id }}
+          restore-keys: sample-history-
+      - run: python history/collect.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medians
+          path: local/early.json
