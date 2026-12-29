@@ -60,6 +60,19 @@ class Decade(unittest.TestCase):
                 self.assertEqual(pd.notna(val),valid)
                 if valid:self.assertEqual(val,50.)
 
+    def test_long_adjusted_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"week.csv"
+            a=pd.DataFrame(dict(code="000333",day=pd.date_range(end="2026-12-25",periods=540,freq="W-FRI"),
+                                volume=100,close=100))
+            a.loc[0,"close"]=-1
+            other=a.assign(code="000999")
+            other.loc[539,"close"]=0
+            pd.concat([a,other]).to_csv(path,index=False)
+            t=technical(path,"2026-12-29")
+            self.assertEqual(t.index.tolist(),["000333"])
+            self.assertEqual(t.iloc[0].volume_rank,50.)
+
     def test_attention(self):
         rows=[dict(code="000001",period=m+"-10",known_at=m+"-11 10:00",field=k,value=1,source="test")
               for m,_,_ in self.months+[["2026-01",1,1]] for k in ("fund_share","turnover_share")]

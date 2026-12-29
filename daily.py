@@ -193,6 +193,7 @@ def collect(work, today):
     except Exception as exc:
         print("::warning::Supplementary accounts unavailable", type(exc).__name__)
     watch = work/"watch"
+    # Weekly prices are independent of forward financial labels.
     watchdata.prepare(watch, db, fin, q, cut, None)
     if any((watch/"qweek").glob("*.json")):
         extra.extend(["--watch", watch])

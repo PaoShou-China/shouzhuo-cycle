@@ -278,12 +278,13 @@ def technical(path, day):
     for code, g in a[a.day <= day].groupby("code"):
         z = g.sort_values("day").set_index("day")
         z.index = pd.to_datetime(z.index)
-        if not z.index.is_unique or (z.close <= 0).any():
-            raise ValueError(code)
+        if not z.index.is_unique or z.volume.isna().any() or (z.volume<0).any():
+            print("Rejected invalid weekly observations",code)
+            continue
         weekly = z.resample("W-FRI").agg({"close": "last", "volume": "sum"})
         w = weekly[weekly.index <= pd.Timestamp(day)].dropna(subset=["close"]).tail(156)
         if (
-            len(w) < 104
+            len(w) < 104 or (w.close<=0).any()
             or w.index.to_series().diff().max() > pd.Timedelta(days=21)
             or (pd.Timestamp(day) - w.index[-1]).days > 7
         ):
