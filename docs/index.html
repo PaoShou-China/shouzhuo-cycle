@@ -101,6 +101,8 @@ async function boot(){
  for(const d of choices){
    try{
      init(d,'更新 '+d.updated+' · 每日 21:37 起采集（北京时间）');
+     if(d.model_date)$('demo').textContent+=' 本次仅更新估值与筛选，财务模型沿用 '+d.model_date+' 的结果。';
+     if(d.audit_date && d.audit_date!==d.updated)$('demo').textContent+=' 退市覆盖审计截至 '+d.audit_date+'。';
      if(!results[1].value)$('demo').textContent+=' 暂时无法核对最新版本，已显示站点存档。';
      return
    }catch{}

@@ -44,6 +44,55 @@ def verify(d, old, today):
     print(d["updated"], d["day"], d["quarter"], len(ids), flush=True)
 
 
+def revalue(old, quotes, memberships, today):
+    """Keep the last quarterly model frozen when historical feeds are down."""
+    import universe
+    from collections import defaultdict
+    events, groups = defaultdict(list), defaultdict(list)
+    day = quotes[0]["TRADE_DATE"][:10]
+    if day <= old["day"] or quarter(today) != old["quarter"]:
+        raise ValueError("no newer prices or financial quarter changed")
+    for row in memberships:
+        events[row["symbol"]].append((row["start_date"], row["industry_code"]))
+    for row in quotes:
+        if row["TRADE_DATE"][:10] != day:
+            raise ValueError("mixed dates")
+        key = universe.assign(sorted(events[row["SECURITY_CODE"]]), day)
+        groups[key].append((universe.number(row["PB_MRQ"]), universe.number(row["PE_TTM"])))
+    import copy
+    result = copy.deepcopy(old)
+    def num(x):
+        return float(x) if x else float("nan")
+    for row in result["rows"]:
+        key = row["industry"]
+        bucket = groups[key]
+        if not bucket:
+            raise ValueError("missing industry " + key)
+        fields = universe.values(bucket)
+        history = [r for r in result["hist"].get(key, []) if r[0][:7] < day[:7]]
+        vector = [v for _, v in history[-int(float(row["prior_months"]) or 0):]] if num(row["prior_months"]) else []
+        if day[:7] != old["day"][:7]:
+            vector = ([v for _, v in history[-1-len(vector):]]
+                      if num(row["positive_pb"]) >= 5 else [])
+        rank, gap = universe.trend(vector, fields["pb"]) if fields["positive_pb"] >= 5 else (None,None)
+        fields.update(pb_percentile=rank, pb_to_prior_median_pct=gap, prior_months=len(vector))
+        if fields["pb"] is not None:
+            history.append([day, round(fields["pb"],4)])
+        result["hist"][key] = history
+        row.update({k:str(round(v,5)) if v is not None else "" for k,v in fields.items()})
+        usable = num(row["paired"]) >= max(5, .8*len(bucket))
+        gate = usable and num(row["pb_percentile"]) <= 20 and num(row["pb"]) <= 1.5 and num(row["negative_pe_pct"]) >= 25
+        turn = gate and num(row["delta"]) > 0 and num(row["qoq"]) > 0 and num(row["breadth"]) >= 50
+        robust = turn and num(row["ex0"]) > num(row["ex1"]) and num(row["ex0"]) > num(row["ex4"])
+        row.update(day=day, usable=str(usable), gate=str(gate), turn=str(turn), robust=str(robust))
+    gates = {r["industry"]:r["gate"] for r in result["rows"]}
+    for f in result["forecast"]:
+        f["gate"] = gates[f["industry"]]
+    result.update(day=day, updated=today.isoformat(), model_date=old.get("model_date", old["updated"]),
+                  audit_date=old.get("audit_date", old["updated"]), representatives=[])
+    return result
+
+
 def collect(work, today):
     import akshare as ak
     import dashboard
@@ -59,12 +108,27 @@ def collect(work, today):
     def call(name, *args):
         subprocess.run([sys.executable, SCRIPTS/(name+".py"), *args], check=True)
 
-    call("bridge", "history", "sh", "sz", "--day", cut, "--out", classes)
+    try:
+        call("bridge", "history", "sh", "sz", "--day", cut, "--out", classes)
+    except subprocess.CalledProcessError:
+        if not (classes/"history.csv").exists():
+            raise
+        print("::warning::Delisting audit unavailable. Retaining last audit with date.")
+    audit = all((classes/f).exists() for f in ("sh.csv", "sz.csv"))
+    if not (classes/"sz.csv").exists():
+        (classes/"sz.csv").write_text("证券代码,证券简称,上市日期,终止上市日期\n")
     market.mkdir()
     # Only one observation per month. Replace the current month with the latest
     # complete trading day, without including today's PB in its own reference.
-    calendar = {s[:7]: s for s in map(str, ak.stock_index_pb_lg("沪深300")["日期"])
-                if "2018-01-01" <= s <= cut}
+    from feeds import read
+    calendar = {r["day"][:7]:r["day"] for r in read(ROOT/"examples/2026-12-29/universe/coverage.csv")}
+    calendar.update({d[:7]:d for points in json.loads(PUBLIC.read_text())["hist"].values()
+                     for d,_ in points if d > "2026-12-28"})
+    try:
+        calendar.update({s[:7]: s for s in map(str, ak.stock_index_pb_lg("沪深300")["日期"])
+                         if "2018-01-01" <= s <= cut and s > calendar.get(s[:7],"")})
+    except Exception as exc:
+        print("::warning::Using archived month-end calendar", type(exc).__name__)
     raw = market/"raw"
     for lag in range(15):
         day = (today-timedelta(days=lag)).isoformat()
@@ -86,7 +150,7 @@ def collect(work, today):
         raise ValueError("incomplete market history")
     db = market/"universe.sqlite"
     panel.download(fin, q, 32, cut, False)
-    extra = []
+    extra = ["--classes", classes] if audit else []
     try:
         enrich.fetch_accounts(Client(work/"accounts", True), q)
         extra.extend(["--raw", work/"accounts/raw"])
@@ -98,11 +162,14 @@ def collect(work, today):
         extra.extend(["--watch", watch])
     else:
         print("::warning::No weekly quotes")
-    call("radar", "--db", db, "--classes", classes, "--fin", fin, "--quarter", q,
+    call("radar", "--db", db, "--fin", fin, "--quarter", q,
          "--as-of", cut, "--archive", work/"runs", *extra)
     dashboard.build(work/"runs"/cut, work/"out")
     result = json.loads((work/"out/Shouzhuo.json").read_text())
     result.pop("receipts", None)
+    result["audit_date"] = cut if audit else old.get("audit_date",old["updated"])
+    if not audit:
+        result["vintage"] = old["vintage"]
     result["updated"] = cut
     return result
 
@@ -114,7 +181,20 @@ if __name__ == "__main__":
         verify(json.loads(Path(sys.argv[2]).read_text()), previous, now)
     else:
         with tempfile.TemporaryDirectory() as tmp:
-            snapshot = collect(Path(tmp), now)
+            work = Path(tmp)
+            try:
+                snapshot = collect(work, now)
+                verify(snapshot, previous, now)
+            except Exception:
+                import traceback
+                from feeds import read
+                traceback.print_exc()
+                files = sorted((work/"market/raw").glob("*.json"))
+                if not files or files[-1].stem <= previous["day"]:
+                    raise
+                print("::warning::Recomputing valuation and gates with frozen financial model")
+                snapshot = revalue(previous, json.loads(files[-1].read_text())["rows"],
+                                   read(work/"classes/history.csv"), now)
             verify(snapshot, previous, now)
             target = ROOT/"local/latest.json"
             target.parent.mkdir(exist_ok=True)
