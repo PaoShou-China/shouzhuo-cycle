@@ -1,5 +1,9 @@
 # 守拙号 · 周期行业研究
 
+## 交互看板
+
+运行 `python dashboard.py local/release6/2026-12-29`，参数改为含 done.json 的当期归档目录。用浏览器打开 local/dashboard/Shouzhuo.html，或在 [网页模板](docs/index.html) 中导入 Shouzhuo.json。自选保存在当前浏览器。docs 仅放虚构演示，真实快照留在本机。
+
 [历史覆盖核验](examples/2026-12-29/radar/vintage.csv) · [仓单状态](examples/2026-12-29/radar/receipts.csv) · [代表股周线](examples/2026-12-29/radar/representatives.csv)
 
 [跨行业反转筛查、滚动检验与组合模拟](skills/shouzhuo-cycle/references/radar.md) · [滚动结果](examples/2026-12-29/radar/evaluation.csv)
