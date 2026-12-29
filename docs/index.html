@@ -28,13 +28,13 @@ const fmt=(v,u='',n=2)=>num(v)==null?'—':(+v).toFixed(n)+u,pct=v=>fmt(v,'%',1)
 let data,rows,chosen,visible,mode=0,only=false,fav=new Set;
 try{fav=new Set(JSON.parse(localStorage.getItem('sz-fav')||'[]'))}catch{}
 const labels=['全部行业','通过初筛','盈利修复','稳健修复'];
-function init(d,source='本地快照'){
+function init(d,source='本地快照',keep=false){
  if(!Array.isArray(d.rows)||!d.rows.length||d.rows.some(x=>!/^\d{6}$/.test(x.industry)||typeof x.name!='string')||!['forecast','representatives','evaluation','vintage'].every(k=>Array.isArray(d[k]))||!d.hist)throw Error();
  let f=new Map(d.forecast.map(x=>[x.industry,x])),t=new Map(d.representatives.map(x=>[x.industry,x]));
  rows=d.rows.map(x=>({...x,stage:yes(x.robust)?3:yes(x.turn)?2:yes(x.gate)?1:0,f:f.get(x.industry),tech:t.get(x.industry),freq:f.get(x.industry)?.freq}));
- data=d;chosen=null;$('date').textContent=d.day;$('meta').textContent='财报截止 '+d.quarter+' · '+source;
+ data=d;chosen=keep?rows.find(x=>x.industry===chosen?.industry):null;$('date').textContent=d.day;$('meta').textContent='财报截止 '+d.quarter+' · '+source;
  $('demo').textContent=Date.now()-Date.parse(d.day+'T16:00:00Z')>4*86400000?'行情距今超过 4 天，可能休市或数据源延迟。请留意估值日期。':'';
- reset()
+ keep?render():reset()
 }
 function reset(){mode=0;only=false;$('query').value='';$('order').value='stage';render()}
 function render(){
@@ -77,15 +77,16 @@ $('table').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
 $('cards').onclick=e=>{let b=e.target.closest('button');if(b){mode=+b.dataset.mode;render();$('scroll').scrollTop=0}};
 $('star').onclick=()=>{only=!only;render()};$('query').oninput=$('order').onchange=()=>{render();$('scroll').scrollTop=0};$('reset').onclick=reset;
 $('load').onclick=()=>$('file').click();
-$('file').onchange=async e=>{let prev=data;try{init(JSON.parse(await e.target.files[0].text()))}catch{init(prev);alert('无法读取快照，请使用 dashboard.py 生成的 Shouzhuo.json')}e.target.value=''};
+$('file').onchange=async e=>{let prev=data;try{init(JSON.parse(await e.target.files[0].text()));localView=true}catch{if(prev&&prev!==data)init(prev);alert('无法读取快照，请使用 dashboard.py 生成的 Shouzhuo.json')}e.target.value=''};
 $('export').onclick=()=>{
  let a=document.createElement('a'),lines=[['行业代码','行业','PB','PB分位%','负PE占比%','类比频率(0-1)','净利率同比变化pp'],...visible.map(x=>[x.industry,x.name,x.pb,x.pb_percentile,x.negative_pe_pct,x.freq,x.delta])];
  let csv=lines.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+@\s-]/.test(s)&&!Number.isFinite(+s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}).join(',')).join('\r\n');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='守拙号-'+data.day+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };
+let localView=false;
 async function boot(){
  if(builtin)return init(builtin);
- $('demo').textContent='正在读取行业数据…';
+ if(!data)$('demo').textContent='正在读取行业数据…';
  $('load').disabled=true;
  const raw='https://raw.githubusercontent.com/PaoShou-China/shouzhuo-cycle/main/docs/latest.json';
  async function read(url){
@@ -95,19 +96,21 @@ async function boot(){
    if(!d.updated||d.rows.length<300)throw Error();
    return d
  }
- const results=await Promise.allSettled([read('./latest.json'),read(raw)]);
- $('load').disabled=false;
- const choices=results.map(x=>x.value).filter(Boolean).sort((a,b)=>b.day.localeCompare(a.day)||b.updated.localeCompare(a.updated));
- for(const d of choices){
-   try{
-     init(d,'更新 '+d.updated+' · 每日 21:37 起采集（北京时间）');
-     if(d.model_date)$('demo').textContent+=' 本次仅更新估值与筛选，财务模型沿用 '+d.model_date+' 的结果。';
-     if(d.audit_date && d.audit_date!==d.updated)$('demo').textContent+=' 退市覆盖审计截至 '+d.audit_date+'。';
-     if(!results[1].value)$('demo').textContent+=' 暂时无法核对最新版本，已显示站点存档。';
-     return
-   }catch{}
+ let checked=false;
+ async function show(url){
+   const d=await read(url);
+   if(data && (d.day<data.day || (d.day===data.day && d.updated<data.updated)))return;
+   if(data && d.day===data.day && d.updated===data.updated && url!==raw)return;
+   init(d,'更新 '+d.updated+' · 每日 21:37 起采集（北京时间）',!!data);
+   if(d.model_date)$('demo').textContent+=' 本次仅更新估值与筛选，财务模型沿用 '+d.model_date+' 的结果。';
+   if(d.audit_date && d.audit_date!==d.updated)$('demo').textContent+=' 退市覆盖审计截至 '+d.audit_date+'。';
+   if(url===raw)checked=true;
  }
- $('demo').textContent='暂时无法加载行业快照，请刷新重试。'
+ await Promise.allSettled([show('./latest.json'),show(raw)]);
+ $('load').disabled=false;
+ if(!data)$('demo').textContent='暂时无法加载行业快照，请刷新重试。';
+ else if(!checked && !$('demo').textContent.includes('无法核对'))$('demo').textContent+=' 暂时无法核对最新版本，已显示最近存档。';
 }
-boot()
+boot();
+if(!builtin)setInterval(()=>{if(!localView && !document.hidden)boot()},30*60*1000);
 </script></html>

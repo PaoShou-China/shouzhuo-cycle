@@ -2,7 +2,13 @@
 
 ## 交互看板
 
-运行 `python dashboard.py local/release6/2026-12-29`，参数改为含 done.json 的当期归档目录。用浏览器打开 local/dashboard/Shouzhuo.html，或在 [网页模板](docs/index.html) 中导入 Shouzhuo.json。自选保存在当前浏览器。docs 仅放虚构演示，真实快照留在本机。
+[打开守拙号](https://paoshou-china.github.io/shouzhuo-cycle/) · [检查每日运行记录](https://github.com/PaoShou-China/shouzhuo-cycle/actions/workflows/daily.yml)
+
+每天北京时间 21:37 计划启动采集，完成后自动发布。页面自动选取站点和主分支中日期较新的快照。行情日、财报期、更新日分别显示，周末与节假日可能沿用上一交易日。自选只保存在浏览器中。
+
+每日脚本按披露期切换季度，重新计算市净率、盈利修复筛选、历史类比和滚动检验。退市信息暂缺时注明审计日期。完整模型更新失败但取得新行情时，同一财季内可用上次财务模型重算估值与筛选，并标注模型日期，停用旧周线。缺失核心指标、日期倒退或覆盖不足时不发布。原始财报、公司行情与数据库留在临时目录。
+
+本地复现可用 `python daily.py`。离线归档可用 `python dashboard.py local/release6/2026-12-29`，将参数替换为包含 done.json 的目录，打开 local/dashboard/Shouzhuo.html。
 
 [历史覆盖核验](examples/2026-12-29/radar/vintage.csv) · [仓单状态](examples/2026-12-29/radar/receipts.csv) · [代表股周线](examples/2026-12-29/radar/representatives.csv)
 
@@ -122,7 +128,7 @@ python -m unittest discover -s tests -v
 - 国家统计局流通领域旬报覆盖 2025 年 1 月上旬至 2026 年 12 月中旬，67 期、3350 条有效报价。另记 33 个 PVC 空值及 4 个节假日未发布旬期。查询要求给出截止时间，返回样本中最后可见的记录，不保证覆盖查询日的最新市场状况。
 - 66 项目录包含可执行采集器和人工查询入口，部分历史指标需另接授权数据。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
 - `score` 读取 22 个预先核实的指标，省略输入文件时只使用[模拟快照](skills/shouzhuo-cycle/assets/demo.json)。不要将样例中的假设填入实盘。程序未自动采齐完整财务和供需指标，行业分数不能证明预期收益、三年胜率或回撤上限。
-- 默认不开定时任务，不保存账号、个人仓位和商业研报。请按来源许可使用。更改来源表后执行 `python tools/catalog.py` 重新生成目录。
+- 本地命令不注册定时任务，不保存账号、个人仓位和商业研报。请按来源许可使用。更改来源表后执行 `python tools/catalog.py` 重新生成目录。
 
 ## 追加到本地数据库
 
