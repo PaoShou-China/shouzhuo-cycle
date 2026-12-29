@@ -4,6 +4,7 @@ description: 查询中国周期行业价格、估值、企业困境和供需证�
 ---
 
 # 守拙号
+全市场行业 PB、PE、破净率、负 PE 占比及历史分位查询优先读 [月度行业估值](references/universe.md)，先核查退市样本覆盖。
 免费历史估值、农业供需和库存消费比查询见 [免费历史库](references/free.md)。
 查询缺失的产业指标、申万归属、库存、基差、机构或公告时先读 [接口与实测边界](references/bridge.md)，用 scripts/bridge.py 保留来源和失败记录。
 
