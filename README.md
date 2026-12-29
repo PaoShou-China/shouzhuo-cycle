@@ -4,6 +4,20 @@
 
 [52 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
 
+## 一年内哪些行业值得跟踪，拐点后能修复多少
+
+[全行业扫描](examples/2026-12-29/report.md) · [全部分组数据](examples/2026-12-29/screen.csv) · [油服工程](examples/2026-12-29/oil/report.md) · [生猪](examples/2026-12-29/pig.md) · [粮食种子](examples/2026-12-29/grain.md) · [中药材](examples/2026-12-29/herbs.md) · [方法及命令](skills/shouzhuo-cycle/references/reversal.md)
+
+以下两条命令可以离线复现 2026-12-29 的财报筛查。第三条联网更新，对过去 32 季原始财报逐期计算，每次只用当时及之前 20 季报告期的数据。原始披露版本仍可能存在事后修订。
+
+```bash
+python cycle.py scan --panel skills/shouzhuo-cycle/assets/reversal/panel.csv --out local/screen
+python cycle.py turn 油服工程 --panel local/screen/panel.csv --out local/oil
+python cycle.py scan --fetch --periods 32 --dir local/quarters --out local/fresh
+```
+
+本次 128 个具名行业和未分类组中，油服工程通过优先复核门槛。20 季与 16 季筛选结果不一致。按季滚动复核，未来四季内盈利反转的行业季度样本占比，优先组为 29/66，其余低位组为 117/441。详见[历史逐项检查](examples/2026-12-29/diagnostics.csv)。窗口有重叠，命中率不表示交易收益或单个行业的未来概率。
+
 ## 行业采集与历史回测
 
 [三行业教学](skills/shouzhuo-cycle/references/industries.md) · [采集和回测手册](skills/shouzhuo-cycle/references/pipeline.md) · [2026-12-28 结果](examples/2026-12-28) · [指标缺口](examples/2026-12-28/missing.csv)

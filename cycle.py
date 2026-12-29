@@ -6,6 +6,8 @@ import runpy
 
 BASE = Path(__file__).resolve().parent / "skills/shouzhuo-cycle"
 ENTRY = {
+    "scan": "turns",
+    "turn": "turns",
     "backtest": "pipeline",
     "sync": "pipeline",
     "sources": "query",
@@ -20,6 +22,8 @@ if __name__ == "__main__":
     if op not in ENTRY:
         print(
             "用法 python cycle.py <操作>\n"
+            "scan --fetch --out 目录            全行业未来四季度盈利修复筛查\n"
+            "turn 行业 --out 目录               转折窗口、利润及估值情景\n"
             "sync [--only market]               行情、行业与全市场财务快照\n"
             "backtest --start 日期 --end 日期    月末信号、日度回测、滚动统计\n"
             "sources [关键词]                    数据源目录\n"
@@ -31,7 +35,7 @@ if __name__ == "__main__":
         )
         sys.exit(0 if op in ("-h", "--help") else 2)
     sys.path.insert(0, str(BASE / "scripts"))
-    if ENTRY[op] not in ("query", "pipeline"):
+    if ENTRY[op] not in ("query", "pipeline", "turns"):
         sys.argv.pop(1)
     if len(sys.argv) == 1 and op in ("score", "import"):
         sys.argv.append(str(BASE / "assets" / ("quotes.csv" if op == "import" else "demo.json")))
