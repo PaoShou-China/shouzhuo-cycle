@@ -34,3 +34,9 @@ description: 查询中国周期行业价格、估值、企业困境和供需证�
 
 - 需要最新扫描时在取得季度快照后运行 `python scripts/enrich.py --dir 工作目录/季度 --out 工作目录/补充`。在 scan 或 turn 后续调用加 `--context 工作目录/补充`，与 --panel 配合。逐项核对 [数据接入说明](references/connectors.md)，报告覆盖数、期末、发布时间、实际值与代理口径。查库存先区分账面金额与实物量。统计局统计行业仅用于交叉核对，禁止直接替换细分行业。
 - 用申万历史估值或成分时检查本地授权，使用 scripts/sw.py。没有权限应列为未实连，不输出臆造估值。不得要求用户在聊天中发送密钥。新数据未通过历史检验前保留原筛选结果，分别说明支持项和反证。
+
+## 统一检索与数据质量
+
+- 询问数据结构、指标、接口或覆盖范围，先看[数据库说明](references/warehouse.md)与[严格版字段](references/metrics.tsv)。已有 SQLite 文件时先用 `python scripts/warehouse.py catalog 关键词 --db 文件 --as-of 截止日期`，再用 find 提取记录，核实计量单位、口径、所属期、可用时间、最近一期和缺口。
+- 建立数据集用 `python scripts/warehouse.py build --public --db 数据库 --out 新目录`，需要中证估值时追加 --csi 931946 等代码。优先加入同日 --panel 和 --plus 资料。查看 coverage.json，列出不可用来源。更新时复用数据库并另选输出目录。最新公开表未覆盖历史时保留缺口。
+- 将数据库传给 scan 或 turn 的 --warehouse 参数，查看 linked.csv。检查生猪月报和周报是否同口径，区分玉米及大豆年度预测与可售种子库存，亳州分类指数只代表当地。中证 PE 与 PB 分列。用 `python scripts/warehouse.py gaps --dir 行情目录` 复核最近完整月末的严格版覆盖，不把上下游代理直接作为买入证据。

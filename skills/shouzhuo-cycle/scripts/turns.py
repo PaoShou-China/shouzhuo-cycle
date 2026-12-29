@@ -450,6 +450,7 @@ def main():
             help="采集季度数。默认20，增加到32可做滚动诊断，当期模型最多使用20季",
         )
         a.add_argument("--panel", type=Path, help="scan 生成的 panel.csv，连同 meta.json 使用")
+        a.add_argument("--warehouse", type=Path, help="data build 生成的行业数据库")
         a.add_argument("--context", type=Path, help="enrich 输出目录，须与研究截止日一致")
         a.add_argument("--fetch", action="store_true")
         a.add_argument("--cache", action="store_true")
@@ -565,6 +566,10 @@ def main():
         from enrich import attach
 
         msg += attach(out, result, args.context, cut)
+    if args.warehouse:
+        from research_link import link
+
+        msg += link(args.warehouse, cut, result, out)
     (out / "report.md").write_text(msg, encoding="utf8")
     print(msg)
 

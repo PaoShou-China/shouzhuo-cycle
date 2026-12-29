@@ -1,0 +1,42 @@
+{
+  "as_of": "2026-12-29 23:59",
+  "visible": {
+    "csi": 560,
+    "herb": 104,
+    "quotes": 3350,
+    "livestock": 56,
+    "casde": 100,
+    "profit": 1715,
+    "estate": 104,
+    "fixed": 222,
+    "production": 984,
+    "ppi": 360,
+    "pmi": 84,
+    "hog_month": 6,
+    "accounts": 1155,
+    "financial": 13892,
+    "capacity": 76
+  },
+  "series": 3092,
+  "total": 22768,
+  "metric_count": 100,
+  "inserted": {
+    "hog_month": 6,
+    "quotes": 3350,
+    "livestock": 56,
+    "financial": 13892,
+    "accounts": 1155,
+    "profit": 1715,
+    "production": 984,
+    "ppi": 360,
+    "fixed": 222,
+    "estate": 104,
+    "pmi": 84,
+    "capacity": 76,
+    "casde": 100,
+    "herb": 104,
+    "csi": 560
+  },
+  "excluded_after_cut": {},
+  "errors": []
+}

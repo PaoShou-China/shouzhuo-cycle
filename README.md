@@ -2,7 +2,24 @@
 
 查询生猪、焦煤和 PVC 的历史报价，查找产业数据，按当时可见的证据检验周期定投条件。适合月度复盘和研究，不接券商账户。
 
-[56 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
+[66 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
+
+## 产业数据库与字段检索
+
+[数据库说明](skills/shouzhuo-cycle/references/warehouse.md) · [100 个指标](examples/2026-12-29/warehouse/dictionary.csv) · [22 项评分口径](skills/shouzhuo-cycle/references/metrics.tsv) · [三只 ETF 缺口](examples/2026-12-29/warehouse/gaps.csv)
+
+2026-12-29 研究快照有 15 个数据集、3,092 个对象指标组合和 22,768 条观测，包含财务面板与公开行业指标。月度和季度覆盖长度各不相同。中证估值只覆盖 7 个指数各 20 个交易日。严格版只接受通过口径与时点检查的交易证据。
+
+[生猪](examples/2026-12-29/warehouse/hog.md) · [种子](examples/2026-12-29/warehouse/seed.md) · [药材](examples/2026-12-29/warehouse/herb.md) · [水泥](examples/2026-12-29/warehouse/cement.md)
+
+```bash
+python cycle.py data build --public --panel skills/shouzhuo-cycle/assets/reversal/panel.csv --out local/indicators --db local/industry.sqlite
+python cycle.py data catalog 产能利用率
+python cycle.py data find 玉米 种子用量 --limit 4
+python cycle.py turn 水泥 --panel skills/shouzhuo-cycle/assets/reversal/panel.csv --warehouse local/industry.sqlite --out local/cement
+```
+
+上例以教学面板演示。完整更新还需重新执行 scan、enrich，把新面板和补充目录分别通过 --panel 和 --plus 导入。选用 --csi 时需另装 xlrd。带日末时间戳的截面须在相应时间之后查询。
 
 ## 给扫描报告补充财务与产业证据
 
@@ -89,7 +106,7 @@ python -m unittest discover -s tests -v
 ## 数据范围与限制
 
 - 国家统计局流通领域旬报覆盖 2025 年 1 月上旬至 2026 年 12 月中旬，67 期、3350 条有效报价。另记 33 个 PVC 空值及 4 个节假日未发布旬期。查询要求给出截止时间，返回样本中最后可见的记录，不保证覆盖查询日的最新市场状况。
-- 56 项目录包含可执行采集器和人工查询入口，部分历史指标需另接授权数据。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
+- 66 项目录包含可执行采集器和人工查询入口，部分历史指标需另接授权数据。网页结构和访问限制可能变化。PVC 第三方数据未随库分发。
 - `score` 读取 22 个预先核实的指标，省略输入文件时只使用[模拟快照](skills/shouzhuo-cycle/assets/demo.json)。不要将样例中的假设填入实盘。程序未自动采齐完整财务和供需指标，行业分数不能证明预期收益、三年胜率或回撤上限。
 - 默认不开定时任务，不保存账号、个人仓位和商业研报。请按来源许可使用。更改来源表后执行 `python tools/catalog.py` 重新生成目录。
 

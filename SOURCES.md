@@ -1,6 +1,6 @@
 # 数据入口
 
-共 56 项。用浏览器页面搜索行业、指标或代码，也可在仓库根目录运行 `python cycle.py sources 焦煤`。
+共 66 项。用浏览器页面搜索行业、指标或代码，也可在仓库根目录运行 `python cycle.py sources 焦煤`。
 
 D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存资本开支 · D7 关注度 · D8 企业风险 · D9 宏观 · D10 个人账户。
 
@@ -16,6 +16,11 @@ D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存
 | 行业可比财报 | D3 D6 资本开支 现金流 库存 | 脚本 | enrich 从东方财富两张财务表计算资本开支、经营现金流、账面存货 |
 | [统计局月度工业数据](https://www.stats.gov.cn/sj/zxfbhjd/) | D4 D5 增加值 PPI 利润 | 脚本 | enrich 按发布时间抓取行业利润、出厂价格、增加值和主要产品产量 |
 | [畜产品和饲料周报](https://xmsyj.moa.gov.cn/jcyj/) | D4 D5 生猪 豆粕 玉米 | 脚本 | enrich 采集日、生猪、仔猪、猪肉、玉米、豆粕、育肥猪配合饲料 |
+| [中证指数日估值表](https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/file/autofile/indicator/931946indicator.xls) | D2 指数估值 股息率 | 脚本 | data build --csi 931946 可重复指定指数，依赖 xlrd。PE和股息率各两种口径 |
+| [工业产能利用率](https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261019_1965611.html) | D4 产能 | 脚本 | 季度实际值及同比百分点，区别有效产能 |
+| [制造业采购经理指数](https://www.stats.gov.cn/sj/zxfbhjd/202611/t20261130_1965955.html) | D4 订单 库存 | 脚本 | 生产、新订单、产成品库存、在手订单等14项，扩散指数 |
+| [房地产市场基本情况](https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261215_1966081.html) | D4 房地产 建材 需求 | 脚本 | 房屋新开工、竣工、销售、待售、到位资金 |
+| [固定资产投资](https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261215_1966082.html) | D6 行业投资 | 脚本 | 分行业年初累计同比 |
 
 ## 公开查询与文档
 
@@ -52,6 +57,8 @@ D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存
 | [农业农村部 CASDE](https://scs.moa.gov.cn/jcyj/) | D4 粮食种子 玉米 | 官网 | 中国玉米供需平衡表 种子用量 估计与预测 |
 | [药通网](https://www.yt1998.com/) | D5 中药材 亳州 | 网页 | 亳州中药材价格大盘指数 地区周报 |
 | [东方财富财报](https://data.eastmoney.com/bbsj/) | D3 业绩报表 | 网页 | 业绩报表 归母净利润 行业分类 |
+| [五部门生猪产品信息](https://www.moa.gov.cn/ztzl/szcpxx/jdsj/) | D4 生猪 定点屠宰 进出口 | 网页 | 按年度和月份查原表，部分月份限流，内置10月核实值 |
+| [商务部指数中心](https://cif.mofcom.gov.cn/cif/html/indexCenter/index.html) | D5 药材 指数 | 网页 | 特色商品及中药材指数交叉查证 |
 
 ## 按权限查询
 
@@ -75,6 +82,9 @@ D1 行情 · D2 估值 · D3 财务 · D4 供需 · D5 价格成本 · D6 库存
 | [百度指数](https://index.baidu.com/) | D7 情绪 | 授权 | 行业搜索量、关键词热度 |
 | [北航图书馆 CSMAR 说明](https://lib.buaa.edu.cn/db/detail?id=244) | D1 D3 金融 | 授权 | 查试用期限及允许用途，不能假定有持续权限 |
 | [申万指数日行情](https://tushare.pro/document/2?doc_id=327) | D1 D2 申万 PB PE | 令牌 | sw_daily 历史指数收盘、PB、PE、成交额、市值，账户权限待验证 |
+| [基金持仓明细](https://tushare.pro/document/2?doc_id=121) | D7 主动基金 | 令牌 | fund_portfolio 基金代码、股票、公告日、截止日、市值，尚未实连 |
+| [券商盈利预测](https://tushare.pro/document/2?doc_id=292) | D7 研报关注度 | 令牌 | report_rc 研报日期、机构、预测期，跨期去重，仅是研究热度代理 |
+| [指数权重变更](https://tushare.pro/document/2?doc_id=96) | D1 成分 权重 | 令牌 | index_weight 交易日、指数、成分及权重，尚未实连 |
 
 ## 本地账本
 

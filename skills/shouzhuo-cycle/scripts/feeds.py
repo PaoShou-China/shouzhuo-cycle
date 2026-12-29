@@ -58,7 +58,7 @@ class Client:
         self.log = []
         self.errors = []
 
-    def get(self, url):
+    def payload(self, url):
         dest = self.cache / hashlib.sha256(url.encode()).hexdigest()
         if dest.exists() and not self.refresh:
             content = dest.read_bytes()
@@ -88,7 +88,10 @@ class Client:
                 fetched=datetime.fromtimestamp(dest.stat().st_mtime, CN).isoformat(),
             )
         )
-        return content.decode("utf-8-sig")
+        return content
+
+    def get(self, url):
+        return self.payload(url).decode("utf-8-sig")
 
     def attempt(self, label, fn, *args):
         try:
