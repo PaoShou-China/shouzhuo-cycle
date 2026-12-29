@@ -108,13 +108,41 @@ def collect(work, today):
     def call(name, *args):
         subprocess.run([sys.executable, SCRIPTS/(name+".py"), *args], check=True)
 
+    import shutil
+    import time
+    cache = ROOT/"local/classification"
+    cache.mkdir(parents=True, exist_ok=True)
     try:
         call("bridge", "history", "sh", "sz", "--day", cut, "--out", classes)
     except subprocess.CalledProcessError:
-        if not (classes/"history.csv").exists():
-            raise
-        print("::warning::Delisting audit unavailable. Retaining last audit with date.")
-    audit = all((classes/f).exists() for f in ("sh.csv", "sz.csv"))
+        print("::warning::One or more classification or audit sources missing")
+    membership = classes/"history.csv"
+    class_date = cut
+    for attempt in range(2):
+        if membership.exists():
+            break
+        time.sleep(5*(attempt+1))
+        retry = work/f"retry{attempt}"
+        try:
+            call("bridge", "history", "--day", cut, "--out", retry)
+            shutil.copyfile(retry/"history.csv", membership)
+        except subprocess.CalledProcessError:
+            print("::warning::Industry history retry failed")
+    if membership.exists():
+        shutil.copyfile(membership, cache/(cut+".csv"))
+    else:
+        valid = [p for p in cache.glob("????-??-??.csv")
+                 if 0 <= (today-date.fromisoformat(p.stem)).days <= 7]
+        if not valid:
+            raise ValueError("no recent industry history")
+        latest = max(valid)
+        class_date = latest.stem
+        shutil.copyfile(latest, membership)
+        print("::warning::Industry classification as of", class_date)
+    (work/"classification_date").write_text(class_date)
+    audit = class_date == cut and all((classes/f).exists() for f in ("sh.csv", "sz.csv"))
+    if not audit:
+        print("::warning::Retaining last audit with date.")
     if not (classes/"sz.csv").exists():
         (classes/"sz.csv").write_text("证券代码,证券简称,上市日期,终止上市日期\n")
     market.mkdir()
@@ -195,6 +223,7 @@ if __name__ == "__main__":
                 print("::warning::Recomputing valuation and gates with frozen financial model")
                 snapshot = revalue(previous, json.loads(files[-1].read_text())["rows"],
                                    read(work/"classes/history.csv"), now)
+            snapshot["classification_date"] = (work/"classification_date").read_text()
             verify(snapshot, previous, now)
             target = ROOT/"local/latest.json"
             target.parent.mkdir(exist_ok=True)

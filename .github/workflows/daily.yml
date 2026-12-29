@@ -23,6 +23,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install 'pandas>=2.2,<3' 'numpy>=1.26,<3' requests akshare
+      - uses: actions/cache@v4
+        with:
+          path: local/classification
+          key: sw-history-v1-${{ github.run_id }}
+          restore-keys: sw-history-v1-
       - run: python daily.py
       - uses: actions/upload-artifact@v4
         with:
