@@ -6,6 +6,7 @@ import runpy
 
 BASE = Path(__file__).resolve().parent / "skills/shouzhuo-cycle"
 ENTRY = {
+    "free": "free_history",
     "bridge": "bridge",
     "data": "warehouse",
     "enrich": "enrich",
@@ -26,6 +27,7 @@ if __name__ == "__main__":
     if op not in ENTRY:
         print(
             "用法 python cycle.py <操作>\n"
+            "free --help                     免费估值和中国供需历史库\n"
             "bridge --help                  产业缺口接口与公告检索\n"
             "data build | catalog | find      产业数据库、字段目录和时点查询\n"
             "enrich --dir 季度目录 --out 目录    行业资本开支、存货和月度证据\n"
