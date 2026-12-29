@@ -118,13 +118,17 @@ async function boot(){
  let checked=false;
  async function show(url){
    const d=await read(url);
+   if(url===raw)checked=true;
    if(data && (d.day<data.day || (d.day===data.day && d.updated<data.updated)))return;
-   if(data && d.day===data.day && d.updated===data.updated && url!==raw)return;
+   if(data && d.day===data.day && d.updated===data.updated){
+     const coverage=v=>v.rows.reduce((n,x)=>n+Number(x.pb_months)+Number(x.pe_months),0);
+     const delta=coverage(d)-coverage(data);
+     if(delta<0 || (!delta && url!==raw))return;
+   }
    init(d,'更新 '+d.updated+' · 每日 21:37 起采集（北京时间）',!!data);
    if(d.classification_date && d.classification_date!==d.updated)$('demo').textContent+=' 行业分类截至 '+d.classification_date+'。';
    if(d.model_date)$('demo').textContent+=' 本次仅更新估值与筛选，财务模型沿用 '+d.model_date+' 的结果。';
    if(d.audit_date && d.audit_date!==d.updated)$('demo').textContent+=' 退市覆盖审计截至 '+d.audit_date+'。';
-   if(url===raw)checked=true;
  }
  await Promise.allSettled([show('./latest.json'),show(raw)]);
  $('load').disabled=false;
