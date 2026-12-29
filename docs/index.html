@@ -44,6 +44,7 @@ function init(d,source='本地快照',keep=false){
  const end=new Date(d.updated+'T00:00:00Z');end.setUTCFullYear(end.getUTCFullYear()+1);
  $('scope').textContent='预测至 '+end.toISOString().slice(0,10)+' · 反转指未来四个季末中连续两季净利率同比改善。只筛选尚未改善且校准估计高于历史基准的行业。搜索覆盖全部行业。十年 PB 分位覆盖 '+rows.filter(x=>num(x.pb_percentile)!=null).length+' 个行业，PE 分位覆盖 '+rows.filter(x=>num(x.pe_percentile)!=null).length+' 个行业。';
  data=d;chosen=keep?rows.find(x=>x.industry===chosen?.industry):null;$('date').textContent=d.day;$('meta').textContent='财报截止 '+d.quarter+' · '+source;
+ if(!rows.some(x=>num(x.pb_percentile)!=null))$('scope').textContent+=' 正在补采 2016–2017 年数据，低估值交集暂不可用。';
  $('demo').textContent=Date.now()-Date.parse(d.day+'T16:00:00Z')>4*86400000?'行情距今超过 4 天，可能休市或数据源延迟。请留意估值日期。':'';
  keep?render():reset()
 }
@@ -79,7 +80,7 @@ function detail(){
  '<small>有效月数不足 120 时仅显示覆盖。2021 年 7 月前按分类切换日回溯，存在幸存者偏差。</small><details open><summary>PB 月度走势</summary>'+chart(x)+'</details><details><summary>PE 月度走势</summary>'+chart(x,2)+'</details><hr><h2>当季经营数据 · '+fmt(x.paired,' 家',0)+'</h2>'+
  stats([['单季净利率',pct(x.margin0)],['同比变化',fmt(x.delta,' pp')],['增利面',pct(x.breadth)],['营收同比',pct(x.yoy)],['账面存货同比',pct(x.INVENTORY_yoy)],['购建支出同比',pct(x.CONSTRUCT_LONG_ASSET_yoy)]])+
  '<h2>单季利润敏感性</h2><div class="line">净利率变化 <input style="width:42%" id="slide" aria-label="净利率变化" type="range" min="-5" max="5" step=".5" value="1"><b id="pp"></b></div><p id="profit"></p>'+
- (yes(t?.eligible)?'<small>代表股 '+esc(t.code)+'　52 周振幅 '+pct(t.range52)+'　回撤 '+pct(t.drawdown)+'</small>':'<small>代表股周线证据不足</small>')+'<button id="back">返回列表</button>';
+ (yes(t?.eligible)?'<small>代表股 '+esc(t.code)+'　52 周振幅 '+pct(t.range52)+'　回撤 '+pct(t.drawdown)+'<br>代表股十年周成交量分位　'+(num(t.volume_rank)==null?'样本不足':pct(t.volume_rank))+' · 截至 '+esc(t.week)+'</small>':'<small>代表股周线证据不足</small>')+'<button id="back">返回列表</button>';
  $('save').onclick=()=>{let k=x.industry;fav.has(k)?fav.delete(k):fav.add(k);try{localStorage.setItem('sz-fav',JSON.stringify([...fav]))}catch{}render()};
  $('slide').oninput=()=>{let p=+$('slide').value;$('pp').textContent=p+' pp';$('profit').textContent='收入不变，利润变化 '+(num(x.sales_yi)==null?'—':fmt(x.sales_yi*p/100,' 亿元'))};$('slide').oninput();$('back').onclick=()=>$('list').scrollIntoView()
 }
