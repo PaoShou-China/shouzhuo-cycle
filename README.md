@@ -1,5 +1,7 @@
 # 守拙号 · 周期行业研究
 
+[十类数据采集命令、实测结果与剩余缺口](skills/shouzhuo-cycle/references/bridge.md)
+
 查询生猪、焦煤和 PVC 的历史报价，查找产业数据，按当时可见的证据检验周期定投条件。适合月度复盘和研究，不接券商账户。
 
 [66 个数据入口](SOURCES.md) · [Skill](skills/shouzhuo-cycle/SKILL.md) · [六个案例](skills/shouzhuo-cycle/references/cases.md) · [规则与口径](skills/shouzhuo-cycle/references/rules.md) · [原始报价表](skills/shouzhuo-cycle/assets/quotes.csv)
