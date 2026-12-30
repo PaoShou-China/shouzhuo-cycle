@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from panel import stamp, index
 from feeds import dump
-import tenyear
+import tenyear, signals
 from vintage import vintage_audit, fit_weight, blend
 
 
@@ -48,6 +48,8 @@ def screen(db, data, t, day):
         s["margin" + str(j)] = 100 * f["profit" + str(j)] / v.where(v > 0)
     s["sales_yi"] = f.sales0 / 1e8
     s["yoy"] = 100 * (f.sales0 / f.sales4.where(f.sales4 > 0) - 1)
+    s["sales_breadth"] = 100*(c.sales0>c.sales4).groupby(c.industry).mean()
+    s["acceleration"] = s.yoy-100*(f.sales1/f.sales5.where(f.sales5>0)-1)
     s["breadth"] = 100 * (c.profit0 > c.profit4).groupby(c.industry).mean()
     s["delta"] = s.margin0 - s.margin4
     s["qoq"] = s.margin0 - s.margin1
@@ -157,7 +159,7 @@ def delay(t, as_of):
     return sum(stamp(t+j) <= as_of for j in range(1,5))
 
 
-def panel(db, data, end, day, offset=0):
+def panel(db, data, end, day, offset=0, book=None):
     dates = [
         x[0]
         for x in db.execute(
@@ -175,6 +177,7 @@ def panel(db, data, end, day, offset=0):
         if not all(j in data for j in range(t - 6, t + 1)):
             continue
         s, c = screen(db, data, t, day if t == end else ds[-1])
+        signals.paired(c,s,t,book or {})
         parts.append(s.assign(t=t).reset_index())
     a = pd.DataFrame.from_records([rec for r in parts for rec in r.to_dict("records")])
     f = a[a.usable].set_index(["industry", "t"])
@@ -197,11 +200,24 @@ def predict(a, t):
     test = b[(b.t == t) & (b.delta <= 0)].copy()
     if len(train) < 50 or test.empty:
         return pd.DataFrame()
-    scale = train[features].std().replace(0, 1)
-    x = (train[features] / scale).to_numpy()
+    dims = features + [k for k in ("sales_breadth","acceleration","inventory","investment") if k in b]
+    # Standardize only on mature history. Compare like with like, backing off
+    # one incomplete pair at a time, never imputing absent supply data as zero.
+    groups = {}
     results = []
-    for v in (test[features] / scale).to_numpy():
-        near = train.iloc[np.argsort(np.abs(x - v).sum(axis=1), kind="stable")[:50]]
+    for _,row in test.iterrows():
+        keys=tuple(k for k in dims if pd.notna(row[k]))
+        if keys not in groups:
+            use=list(keys)
+            while True:
+                subset=train.dropna(subset=use)
+                if len(subset)>=50 or len(use)==len(features):break
+                use.pop()
+            scale=subset[use].std().replace(0,1)
+            groups[keys]=(subset,use,scale,(subset[use]/scale).to_numpy())
+        subset,use,scale,x=groups[keys]
+        v=(row[use].astype(float)/scale).to_numpy()
+        near = subset.iloc[np.argsort(np.abs(x - v).sum(axis=1), kind="stable")[:50]]
         hits = near[near.lag > 0]
         results.append(
             [
@@ -210,9 +226,11 @@ def predict(a, t):
                 hits.lag.median(),
                 hits.lag.quantile(0.25),
                 hits.lag.quantile(0.75),
+                ",".join(use),
             ]
         )
-    test[["hits", "neighbors", "median_q", "q25", "q75"]] = results
+    test[["hits", "neighbors", "median_q", "q25", "q75"]] = [v[:5] for v in results]
+    test["inputs"]=[v[5] for v in results]
     test["prior_rate"] = (train.lag > 0).mean()
     test["freq"] = test.hits / test.neighbors
     return test.sort_values(["freq", "industry"], ascending=[False, True])
@@ -490,7 +508,7 @@ def main():
         ):
             p.error("stale prices")
         offset = delay(t, a.day)
-        frame, c = panel(db, data, t, day, offset)
+        frame, c = panel(db, data, t, day, offset, signals.load(a.fin))
         series = tenyear.history(db,day)
         current = frame.t == t
         for i,row in frame[current].iterrows():
@@ -509,7 +527,8 @@ def main():
         .drop(columns=["lead1", "lead2", "lead3", "lead4", "lag"])
     )
     if a.raw:
-        s = s.join(accounts(a.raw, c, t, a.day))
+        extra=accounts(a.raw,c,t,a.day)
+        s=s.join(extra.drop(columns=s.columns,errors="ignore"))
     s = s.sort_values(["robust", "turn", "gate", "delta"], ascending=False)
     out = a.archive / a.day
     if out.exists():
@@ -521,14 +540,9 @@ def main():
             x.round(5).to_csv(out / (name + ".csv"), encoding="utf-8-sig", index=False)
 
     save("screen", s.reset_index())
-    leaders = (
-        c[c.industry.isin(s.index[s.gate]) & (c.sales0 > 0)]
-        .reset_index()
-        .sort_values(["industry", "sales0"], ascending=[True, False])
-        .groupby("industry")
-        .head(2)
-    )
-    save("leaders", leaders[["industry", "code", "sales0", "profit0"]])
+    docs=pd.read_csv(a.fin/f"ytd-{a.quarter}.csv",dtype=str)
+    names=dict(zip(docs.code.str[:6],docs.company)) if "company" in docs else {}
+    save("leaders",signals.leaders(c,names))
     if a.supply:
         balances = supply(a.supply, a.day)
         if balances.empty:
@@ -536,6 +550,9 @@ def main():
         save("balance", balances)
     pred = predict(frame, t)
     audit = evaluate(frame, t, pred)
+    legacy=evaluate(frame.drop(columns=["sales_breadth","acceleration","inventory","investment"],errors="ignore"),t)
+    if not legacy.empty and not audit.empty:
+        audit["legacy_brier"]=audit.origin.map(legacy.set_index("origin").calibrated_brier)
     if not pred.empty:
         pred["window_start"] = pred.q25.map(
             lambda x: stamp(t + offset + int(np.floor(x))) if pd.notna(x) else ""
@@ -566,6 +583,7 @@ def main():
                     "adjusted",
                     "candidate",
                     "lift_pp",
+                    "inputs",
                     "median_q",
                     "q25",
                     "q75",

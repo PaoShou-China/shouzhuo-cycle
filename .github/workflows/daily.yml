@@ -28,6 +28,11 @@ jobs:
           path: local/classification
           key: sw-history-v1-${{ github.run_id }}
           restore-keys: sw-history-v1-
+      - uses: actions/cache@v4
+        with:
+          path: local/statement-pages
+          key: supplies-v1-${{ github.run_id }}
+          restore-keys: supplies-v1-
       - run: python daily.py
       - uses: actions/upload-artifact@v4
         with:

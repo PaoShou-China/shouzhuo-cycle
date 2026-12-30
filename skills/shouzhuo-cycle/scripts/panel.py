@@ -21,13 +21,18 @@ def fetch(c, q, page):
     expr = f"(REPORTDATE='{q}')(SECURITY_TYPE_CODE=\"058001001\")"
     u = (
         EM
-        + "?reportName=RPT_LICO_FN_CPD&columns=SECUCODE,REPORTDATE,PUBLISHNAME,PARENT_NETPROFIT,TOTAL_OPERATE_INCOME,NOTICE_DATE,UPDATE_DATE,SECURITY_TYPE&pageSize=500&pageNumber="
+        + "?reportName=RPT_LICO_FN_CPD&columns=SECUCODE,SECURITY_NAME_ABBR,REPORTDATE,PUBLISHNAME,PARENT_NETPROFIT,TOTAL_OPERATE_INCOME,NOTICE_DATE,UPDATE_DATE,SECURITY_TYPE&pageSize=500&pageNumber="
         + str(page)
         + "&filter="
         + quote(expr, safe="")
         + "&sortColumns=SECURITY_CODE&sortTypes=1"
     )
-    result = json.loads(c.get(u))["result"]
+    try:
+        result = json.loads(c.get(u))["result"]
+    except (KeyError,ValueError):
+        result = None
+    if not result:
+        result = json.loads(c.get(u.replace("SECURITY_NAME_ABBR,","")))["result"]
     if not result or not 1 <= result["pages"] <= 50:
         raise ValueError(q + " 无结果")
     return result
@@ -61,6 +66,7 @@ def download(root, end, n, cut, cache):
             rows.append(
                 dict(
                     code=code,
+                    company=r.get('SECURITY_NAME_ABBR') or '',
                     industry=r["PUBLISHNAME"] or "未分类",
                     period=q,
                     known=known,

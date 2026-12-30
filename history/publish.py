@@ -31,6 +31,9 @@ def merge(archive, snapshot, groups):
                 prefix.append([m,*[item[k][0] if k in item else None for k in ('pb','pe')]])
         d['hist'][code]=prefix+[r for r in points if r[0]>='2018-01']
     dashboard.annotate(d)
+    if "desk" in d:
+        import desk
+        desk.build(d,snapshot)
     daily.verify(d,snapshot,date.fromisoformat(d['updated']))
     for k in ('pb','pe'):
         n=sum(bool(r[k+'_percentile']) for r in d['rows'])

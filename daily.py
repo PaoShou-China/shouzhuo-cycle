@@ -34,6 +34,11 @@ def verify(d, old, today):
     if any(not re.fullmatch(r"[0-9]{6}", x["industry"]) or not x["name"].strip()
            or x["day"] != d["day"] for x in rows):
         raise ValueError("invalid sector")
+    if "desk" in d:
+        items=d["desk"]["rows"]
+        if set(items)!=ids or any(len(x["scenario"]["cases"])!=3 or len(x["leaders"])>2
+                or (x["grade"]=="重点研究" and (x["veto"] or x["gaps"])) for x in items.values()):
+            raise ValueError("invalid research desk")
     if d.get("schema")==2:
         from tenyear import monthly
         for r in rows:
@@ -188,8 +193,8 @@ def collect(work, today):
     panel.download(fin, q, 32, cut, False)
     extra = ["--classes", classes] if audit else []
     try:
-        enrich.fetch_accounts(Client(work/"accounts", True), q)
-        extra.extend(["--raw", work/"accounts/raw"])
+        import signals
+        signals.statements(ROOT/"local/statement-pages",fin,q,cut)
     except Exception as exc:
         print("::warning::Supplementary accounts unavailable", type(exc).__name__)
     watch = work/"watch"
@@ -203,7 +208,12 @@ def collect(work, today):
          "--as-of", cut, "--archive", work/"runs", *extra)
     dashboard.build(work/"runs"/cut, work/"out")
     result = json.loads((work/"out/Shouzhuo.json").read_text())
-    result.pop("receipts", None)
+    try:
+        macro,_=enrich.supplements(Client(work/"macro",True),cut,pages=6,weeks=0,months=2)
+        result["macro"]=[r for r in macro if r["series"]=="output_yoy"]
+    except Exception as exc:
+        print("::warning::Production unavailable",type(exc).__name__)
+        result["macro"]=[]
     result["audit_date"] = cut if audit else old.get("audit_date",old["updated"])
     if not audit:
         result["vintage"] = old["vintage"]
@@ -232,6 +242,8 @@ if __name__ == "__main__":
                 print("::warning::Recomputing valuation and gates with frozen financial model")
                 snapshot = revalue(previous, json.loads(files[-1].read_text())["rows"],
                                    read(work/"classes/history.csv"), now)
+            import desk
+            desk.build(snapshot,previous)
             snapshot["classification_date"] = (work/"classification_date").read_text()
             verify(snapshot, previous, now)
             target = ROOT/"local/latest.json"
