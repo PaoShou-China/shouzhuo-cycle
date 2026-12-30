@@ -30,7 +30,7 @@ summary{cursor:pointer;font-weight:600;padding:9px 0}
 #scope{font-size:13px;margin-top:4px}#updates summary{color:#315b52}
 @media(max-width:900px){#home{grid-template-columns:1fr;gap:8px}#home button{padding:14px;gap:5px}#home strong{font-size:18px}#home .next{padding-top:6px}#searchbar{gap:6px}#query{width:100%}#meta{margin-left:0}#home[hidden]{display:none}}
 </style>
-<header><nav><svg width="35" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#72dbb6" stroke-width="2"/><path d="M2 20 Q10 5 18 20 T34 16" stroke="#72dbb6" stroke-width="3" fill="none"/></svg><strong>守拙号</strong><span>行业周期研究</span><button class="push" id="audit">历史检验</button><button id="load">本地快照</button><input hidden type=file id="file" accept=".json"></nav></header>
+<header><nav><svg width="35" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#72dbb6" stroke-width="2"/><path d="M2 20 Q10 5 18 20 T34 16" stroke="#72dbb6" stroke-width="3" fill="none"/></svg><strong>守拙号</strong><span>行业周期研究</span><a class="push" style="color:#102f32;text-decoration:none;background:#9be8ce;padding:7px 12px;border-radius:8px;font-weight:600" href="valuation.html">行业估值 ↗</a><button id="audit">历史检验</button><button id="load">本地快照</button><input hidden type=file id="file" accept=".json"></nav></header>
 <main><div class="line"><h1>未来一年，哪些行业值得跟踪？</h1><span class="tag" id="date"></span><small id="meta" class="push"></small></div>
 <div id="demo"></div>
 <div class="line" id="searchbar"><input type="search" id="query" placeholder="查行业、公司或代码，如生猪、PVC、600313" aria-label="行业搜索"><button id="star">☆ 我的关注</button><button id="reset">回到首页</button></div>

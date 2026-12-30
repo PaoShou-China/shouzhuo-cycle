@@ -1,5 +1,9 @@
 # 守拙号 · 周期行业研究
 
+## 行业估值
+
+[打开行业估值](https://paoshou-china.github.io/shouzhuo-cycle/valuation.html) · 2026-12-29 独立快照，未接入周期研究的每日更新。支持 ETF 和市值前两名公司对比、五年走势及 CSV 导出。双低指 PB 与 CAPE 五年分位均不超过 20%。需求初筛依据季度营收，未剔除价格因素。ETF 指标按 2026 年三季度末披露的前十大持仓估算。
+
 ## 交互看板
 
 [打开守拙号](https://paoshou-china.github.io/shouzhuo-cycle/) · [检查每日运行记录](https://github.com/PaoShou-China/shouzhuo-cycle/actions/workflows/daily.yml)
