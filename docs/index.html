@@ -8,15 +8,38 @@ button,input,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #
 h1{margin:0;font-size:27px}h2{font-size:18px;margin:0}small,.muted,footer{font-size:13px;color:#637777}main{padding:26px 0}.cards,.grid,.stats{display:grid;gap:14px;margin:18px 0}.cards{grid-template-columns:repeat(4,1fr)}.cards button{text-align:left;padding:15px 20px;border-radius:13px}.cards b{font:600 30px system-ui;display:block}.cards .active{background:#d9f1e7;color:#115f52}.grid{grid-template-columns:minmax(0,1.5fr) minmax(350px,1fr);align-items:start}
 article{background:white;border:1px solid #dbe4df;border-radius:14px;overflow:hidden}.pad,.tools{padding:18px}.tools{gap:8px}.tools input{flex:1;width:160px}.scroll{overflow:auto;max-height:645px}
 table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:right;font-size:13px}th,td{padding:13px 12px;border-bottom:1px solid #e9eeeb}th{background:#f6f8f7;color:#627672;font-weight:500;position:sticky;top:0}td:first-child,th:first-child{text-align:left;padding-left:18px}td:first-child{font-weight:600}tr[data-i]{cursor:pointer}.sel{background:#e8f6ef;box-shadow:inset 4px 0 #0b866b}
-.tag{background:#e7f4ed;color:#0b7055;border-radius:5px;font-size:12px;padding:4px 7px}.warn{background:#fff4db;color:#8f5f19}.grey{background:#eef2f3;color:#516365}.stats{grid-template-columns:repeat(3,1fr);gap:12px}.stats b{display:block;font-size:18px}.chart{width:100%;display:block}.note{padding:12px;background:#f3f7f5;border-radius:9px;margin:12px 0}hr{border:0;border-top:1px solid #e3ece8;margin:18px 0}footer{padding:14px 0}dialog{border:0;border-radius:15px;color:inherit;width:min(760px,95%);padding:22px}dialog::backdrop{background:#08292b88}#back{display:none}
+.tag{background:#e7f4ed;color:#0b7055;border-radius:5px;font-size:12px;padding:4px 7px}.warn{background:#fff4db;color:#8f5f19}.grey{background:#eef2f3;color:#516365}.stats{grid-template-columns:repeat(3,1fr);gap:12px}.stats b{display:block;font-size:18px}.chart{width:100%;display:block}.note{padding:12px;background:#f3f7f5;border-radius:9px;margin:12px 0}hr{border:0;border-top:1px solid #e3ece8;margin:18px 0}footer{padding:14px 0}#advanced{margin-bottom:16px}#detail{max-width:880px;margin:auto}#detail[hidden]{display:none}#back{display:block;margin-top:15px}#detail .chart{max-height:220px}dialog{border:0;border-radius:15px;color:inherit;width:min(760px,95%);padding:22px}dialog::backdrop{background:#08292b88}#back{display:none}
 @media(max-width:970px){.grid{grid-template-columns:1fr}.scroll{max-height:420px}#back{display:block}}@media(max-width:650px){.cards{grid-template-columns:1fr 1fr;gap:8px}.cards button{padding:9px 14px}.cards b{font-size:22px}nav span{display:none}nav{gap:6px}nav button,.tools>*{font-size:12px;padding:8px}.tools input{flex-basis:100%}h1{font-size:22px}.pad,.tools{padding:13px}.stats b{font-size:16px}.stats small{font-size:12px}td,th{padding:11px 8px}}
+
+body{background:#f6f7f2}nav,main{max-width:1260px}
+#home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0}
+#home button{text-align:left;padding:20px;display:flex;flex-direction:column;gap:10px;border-radius:16px;line-height:1.65}
+#home button:hover,#home .current{border-color:#168271;box-shadow:0 3px 12px #18433b0d}
+#home strong{font-size:21px}#home b{color:#147260;font-size:16px}
+#home .line{width:100%}#home small{display:block}#home .next{border-top:1px solid #dde8e0;padding-top:10px;margin-top:auto;width:100%}
+#brief{margin:15px 0 4px;font-size:16px;color:#115f52;font-weight:600}
+#updates{max-height:235px;overflow:auto;margin-bottom:20px}
+#updates button{display:block;width:100%;text-align:left;margin:4px 0}
+#demo:not(:empty){background:#fff2da;color:#714615;padding:10px;border-radius:8px}
+summary{cursor:pointer;font-weight:600;padding:9px 0}
+#detail{scroll-margin-top:12px;overflow-wrap:anywhere}
+#detail p{margin:8px 0}.cases td,.cases th{padding:9px 5px}.cases{white-space:normal}
+#searchbar{margin:16px 0}#query{width:min(490px,100%);padding:12px 16px;border-radius:24px}
+#star.active{background:#106855}.cards{margin:8px 0;gap:8px}.cards button{font-size:13px;padding:9px}.cards b{font-size:15px;display:inline;margin-left:6px}
+#list .tools{padding:12px}.tools select{max-width:100%}
+#scope{font-size:13px;margin-top:4px}#updates summary{color:#315b52}
+@media(max-width:900px){#home{grid-template-columns:1fr;gap:8px}#home button{padding:14px;gap:5px}#home strong{font-size:18px}#home .next{padding-top:6px}#searchbar{gap:6px}#query{width:100%}#meta{margin-left:0}#home[hidden]{display:none}}
 </style>
 <header><nav><svg width="35" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#72dbb6" stroke-width="2"/><path d="M2 20 Q10 5 18 20 T34 16" stroke="#72dbb6" stroke-width="3" fill="none"/></svg><strong>守拙号</strong><span>行业周期研究</span><button class="push" id="audit">历史检验</button><button id="load">查看本地快照</button><input hidden type=file id="file" accept=".json"></nav></header>
-<main><div class="line"><h1>未来一年反转筛选</h1><span class="tag" id="date"></span><small id="meta" class="push"></small></div>
-<p id="scope" class="muted"></p><div id="demo"></div><div id="cards" class="cards"></div>
-<div class="grid"><article id="list"><div class="tools"><input type="search" placeholder="搜索行业或代码，如焦煤" aria-label="行业搜索" id="query"><select id="order" aria-label="排序"><option value="adjusted">一年反转估计从高到低</option><option value="pb_percentile">十年 PB 分位从低到高</option><option value="pe_percentile">十年 PE 分位从低到高</option><option value="freq">历史类比频率从高到低</option></select><button id="star">☆ 自选</button><button id="export">导出 CSV</button></div>
-<div class="scroll" id="scroll"><table><thead><tr><th>三级行业</th><th>一年反转估计</th><th>确认窗口</th><th>十年 PB 分位</th><th>十年 PE 分位</th><th>预测状态</th></tr></thead><tbody id="table"></tbody></table></div><div class="tools"><small id="count"></small><button class="push" id="reset">清除筛选</button></div></article>
-<article id="detail" class="pad"></article></div>
+<main><div class="line"><h1>未来一年，哪些行业值得跟踪？</h1><span class="tag" id="date"></span><small id="meta" class="push"></small></div>
+<div id="demo"></div>
+<div class="line" id="searchbar"><input type="search" id="query" placeholder="查行业、公司或代码，如生猪、PVC、600313" aria-label="行业搜索"><button id="star">☆ 我的关注</button><button id="reset">回到首页</button></div>
+<div id="brief" aria-live="polite"></div><div id="trust" class="muted"></div>
+<div id="home"></div><details id="updates"><summary id="summary">每日变化</summary><div id="events"></div></details>
+<details id="advanced"><summary>展开行业表、筛选与导出</summary><p id="scope" class="muted"></p><div id="cards" class="cards"></div>
+<article id="list"><div class="tools"><select id="order" aria-label="排序"><option value="adjusted">一年反转估计从高到低</option><option value="pb_percentile">十年 PB 分位从低到高</option><option value="pe_percentile">十年 PE 分位从低到高</option><option value="freq">历史类比频率从高到低</option></select><button id="export">导出 CSV</button></div>
+<div class="scroll" id="scroll"><table><thead><tr><th>三级行业</th><th>一年反转估计</th><th>确认窗口</th><th>十年 PB 分位</th><th>十年 PE 分位</th><th>预测状态</th></tr></thead><tbody id="table"></tbody></table></div><div class="tools"><small id="count"></small></div></article>
+</details><article id="detail" class="pad"></article>
 <footer>数据口径 · 行业 PB 取正值中位数，PB、PE 分位均使用此前连续 120 个自然月，每月各需至少 5 家正值公司。同值计半。2018 年前为百度历史采样，之后为东方财富。负 PE 占比是当期比例。类比频率只描述历史样本。行业分类调整、财报修订和退市缺样均会影响结果。仅用于研究。</footer></main>
 <dialog id="modal"><button style="float:right" id="close">关闭</button><div id="report"></div></dialog>
 <script>
@@ -32,28 +55,88 @@ const inMode=(x,i)=>[x.pick,x.pick&&yes(x.gate),!!x.f,true][i];
 const rankText=(x,k)=>num(x[k+'_percentile'])==null?(+x[k+'_months']===120?'本期不足':fmt(x[k+'_months'],'',0)+'/120 月'):pct(x[k+'_percentile']);
 const qtr=d=>d?esc(d.slice(0,4))+'Q'+Math.ceil(+d.slice(5,7)/3):'—';
 const windowText=f=>f?.window_start?qtr(f.window_start)+(f.window_end===f.window_start?'':' – '+qtr(f.window_end)):'—';
-const state=x=>x.pick?'候选':x.f?'未超基准':num(x.delta)>0?'同比已改善':'证据不足';
+const state=x=>x.info?esc(x.info.grade):x.pick?'候选':x.f?'未超基准':num(x.delta)>0?'同比已改善':'证据不足';
 function init(d,source='本地快照',keep=false){
  if(!Array.isArray(d.rows)||!d.rows.length||d.rows.some(x=>!/^\d{6}$/.test(x.industry)||typeof x.name!='string')||!['forecast','representatives','evaluation','vintage'].every(k=>Array.isArray(d[k]))||!d.hist)throw Error();
  let f=new Map(d.forecast.map(x=>[x.industry,x])),t=new Map(d.representatives.map(x=>[x.industry,x]));
  if(d.schema!==2)throw Error('此快照缺少十年估值与前瞻口径');
  rows=d.rows.map(x=>{
    let a=f.get(x.industry);
-   return {...x,f:a,tech:t.get(x.industry),freq:a?.freq,adjusted:a?.adjusted,pick:yes(a?.candidate)}
+   return {...x,info:d.desk?.rows[x.industry],f:a,tech:t.get(x.industry),freq:a?.freq,adjusted:a?.adjusted,pick:yes(a?.candidate)}
  });
  const end=new Date(d.updated+'T00:00:00Z');end.setUTCFullYear(end.getUTCFullYear()+1);
- $('scope').textContent='预测至 '+end.toISOString().slice(0,10)+' · 反转指未来四个季末中连续两季净利率同比改善。只筛选尚未改善且校准估计高于历史基准的行业。搜索覆盖全部行业。十年 PB 分位覆盖 '+rows.filter(x=>num(x.pb_percentile)!=null).length+' 个行业，PE 分位覆盖 '+rows.filter(x=>num(x.pe_percentile)!=null).length+' 个行业。';
+ $('scope').textContent='预测至 '+end.toISOString().slice(0,10)+' · 反转指未来四个季末中连续两季净利率同比改善。候选要求尚未改善且校准估计高于历史基准。搜索覆盖全部行业。十年 PB 分位覆盖 '+rows.filter(x=>num(x.pb_percentile)!=null).length+' 个行业，PE 分位覆盖 '+rows.filter(x=>num(x.pe_percentile)!=null).length+' 个行业。';
  data=d;chosen=keep?rows.find(x=>x.industry===chosen?.industry):null;$('date').textContent=d.day;$('meta').textContent='财报截止 '+d.quarter+' · '+source;
  if(!rows.some(x=>num(x.pb_percentile)!=null))$('scope').textContent+=' 正在补采 2016–2017 年数据，低估值交集暂不可用。';
  $('demo').textContent=Date.now()-Date.parse(d.day+'T16:00:00Z')>4*86400000?'行情距今超过 4 天，可能休市或数据源延迟。请留意估值日期。':'';
  keep?render():reset()
 }
-function reset(){mode=0;only=false;$('query').value='';$('order').value='adjusted';render()}
+const match=(x,q)=>{
+ const alias={'粮食种子':'种子','种业':'种子','中药材':'中药','PVC':'氯碱','猪肉':'生猪','养猪':'生猪'}[q.toUpperCase()]||q
+ return [x.name,x.industry,x.info?.etf,...(x.info?.leaders||[]).flatMap(a=>[a.name,a.code])].some(a=>a&&a.includes(alias))
+}
+function topView(q){
+ const desk=data.desk, list=rows.filter(x=>['重点研究','观察'].includes(x.info?.grade)&&x.pick&&!x.info.veto.length)
+ list.sort((a,b)=>Number(b.info.grade==='重点研究')-Number(a.info.grade==='重点研究')||b.info.score-a.info.score||b.adjusted-a.adjusted||a.industry.localeCompare(b.industry))
+ const main=list.filter(x=>x.info.grade==='重点研究').length
+ const stale=!builtin&&!localView&&Date.now()-Date.parse(data.day+'T16:00:00Z')>5*86400000
+ const show=q||only||mode!==0||stale?[]:list.slice(0,3)
+ $('brief').textContent=q||only?'找到 '+visible.length+' 个行业'+(visible.length?'，下方可查看详情':'，可清空搜索或添加关注'):stale?'行情过期，暂停首页筛选':!desk?'旧版快照，仅展示基础筛选':mode!==0?labels[mode]+' · '+visible.length+' 个行业':
+ '已查 '+rows.length+' 个行业 · '+(main?main+' 个达到重点研究标准':'暂无行业达到重点研究标准')+(show.length?'，先看这 '+show.length+' 条线索':'')
+ const ev=data.evaluation
+ const weak=!ev.length||ev.reduce((s,a)=>s+Number(a.baseline_brier)-Number(a.calibrated_brier),0)<0.0001*ev.length
+ $('trust').textContent=(weak?'历史检验尚未显示模型明显优于基准。':'')+'按证据评分选取线索。窗口指连续两季净利率同比改善的确认时间，无法预测股价底部。'
+ $('home').innerHTML=show.map(x=>{
+  const a=x.info
+  return '<button data-go="'+x.industry+'" class="'+(chosen===x?'current':'')+'"><span class="line"><strong>'+esc(x.name)+'</strong><span class="push tag">'+state(x)+'</span></span><b>'+windowText(x.f)+' · 可能确认</b><span>'+esc(a.why.slice(0,2).join('，')||'经营改善待验证')+'</span><small>留意　'+esc(a.risks[0]||(a.gaps.length?'缺少'+a.gaps[0]:'历史样本有限'))+'</small><span class="next">下一步　'+esc(a.checks[0])+' →</span></button>'
+ }).join('')
+ $('summary').textContent=desk?.compare?'与 '+desk.compare+' 相比 · '+desk.events.length+' 个行业有变化':'每日变化 · 等待第二个不同日期的快照'
+ $('events').innerHTML=(desk?.events||[]).map(a=>'<button data-go="'+esc(a.industry)+'">'+esc(rows.find(x=>x.industry===a.industry)?.name)+'　'+esc(a.items.join(' / '))+'</button>').join('')
+}
+$('home').onclick=$('events').onclick=e=>{
+ const k=e.target.closest('[data-go]')?.dataset.go
+ if(!k)return
+ chosen=rows.find(x=>x.industry===k)
+ mode=3;only=false;$('query').value=chosen.name;render();$('detail').scrollIntoView()
+}
+function evidence(x){
+ const a=x.info
+ if(!a)return ''
+ const real=Object.entries(a.physical).map(([k,p])=>esc(p.label)+' '+(k==='output'?'产量同比':'仓单近 20 期变化')+' '+pct(p.value)+'（'+esc(p.day)+'）').join('，')
+ const why=a.why.join('，')||'尚无达标项'
+ const stop=a.veto.join('，')
+ return '<p><span class="tag">'+state(x)+'</span>　数据覆盖'+esc(a.quality)+'</p>'+
+ (stop?'<p class="note warn">暂缓原因　'+esc(stop)+'</p>':'')+
+ '<p><b>支持</b>　'+esc(a.why.slice(0,3).join('，')||'暂无')+'</p><p><b>风险</b>　'+esc(a.risks.slice(0,2).join('，')||'需留意需求变化')+'</p>'+
+ '<p><b>再看什么</b>　'+esc(a.checks.slice(0,2).join('，'))+'</p>'+
+ (real?'<p>'+real+'。相关产品仅作旁证。</p>':'')+
+ '<small>缺失项　'+esc(a.gaps.join('、')||'无')+'</small><details><summary>证据评分 '+fmt(a.score,' / 100',1)+' · 查看依据</summary>'+
+ a.parts.map(p=>esc(p.name)+'　'+fmt(p.points,'',1)+' / '+fmt(p.weight,'',0)+' 分（满足 '+fmt(p.hit,'',0)+' / '+fmt(p.known,'',0)+' 项）').join('<br>')+
+ '<p>达标　'+esc(why)+'</p>未达标　'+esc(a.risks.join('，')||'无')+'<p>按各组已知项目的达标比例加权，全缺记零。评分仅用于安排核查顺序。账面存货、购建支出无法直接衡量实物库存和产能。</p></details>'
+}
+function scenario(x){
+ const a=x.info
+ if(!a)return ''
+ return '<hr><h2>经营变化能带来多大弹性？</h2><table class="cases"><thead><tr><th>情景</th><th>营收</th><th>净利率变化</th><th>利润增减<br>亿元</th><th>估值情景<br>价格变动</th></tr></thead><tbody>'+
+ a.scenario.cases.map(c=>'<tr><td>'+esc(c.label)+'</td><td>'+fmt(c.sales,'%',0)+'</td><td>'+fmt(c.margin,' 点',0)+'</td><td>'+fmt(c.profit)+'</td><td>'+pct(c.price)+'</td></tr>').join('')+
+ '</tbody></table><small>以本季可比企业为基准，净利率用百分点。价格独立假设每股净资产变动 −5%、0、+5%，PB 变动 −20%、0、+20%。这是压力测试，不能当作预期收益。</small>'+
+ (a.scenario.half!=null?'<p>若净资产不变，PB 向十年中位数走完一半，对应价格变化 '+pct(a.scenario.half)+'。</p>':'')+
+ (num(x.delta)<0&&num(x.sales_yi)>0?'<p>如果营收不变，净利率回到去年同期，单季利润需增加 <b>'+fmt(-x.delta*x.sales_yi/100,' 亿元')+'</b>。</p>':'')+
+ '<hr><h2>可跟踪的标的</h2><p>'+(a.etf?'相关 ETF　'+esc(a.etf)+' · 请核对持仓重合度':'尚无已核对的 ETF 映射')+'</p>'+
+ (a.leaders.map((l,i)=>'<p>'+(i+1)+'　<b>'+esc(l.name)+' '+esc(l.code)+'</b>　营收 '+fmt(l.sales)+' 亿 · 利润 '+fmt(l.profit)+' 亿</p>').join('')||'可比企业数据不足')+
+ '<small>按本季可比公司营收列前两家，含非行业主营业务。ETF 为主题代理，可能跨行业。</small><hr>'
+}
+function reset(){$('advanced').open=false;mode=0;only=false;$('query').value='';$('order').value='adjusted';render()}
 function render(){
  $('cards').innerHTML=labels.map((s,i)=>'<button data-mode="'+i+'" class="'+(mode===i?'active':'')+'">'+s+'<b>'+rows.filter(x=>inMode(x,i)).length+'</b></button>').join('');
  $('star').className=only?'active':'';
  let q=$('query').value.trim(),k=$('order').value,dir=k.endsWith('_percentile')?1:-1;
- visible=rows.filter(x=>inMode(x,mode)&&(!only||fav.has(x.industry))&&(x.name+x.industry).includes(q)).sort((a,b)=>num(a[k])==null?num(b[k])==null?0:1:num(b[k])==null?-1:dir*(a[k]-b[k])||(+b.freq - +a.freq)||a.industry.localeCompare(b.industry));
+ visible=rows.filter(x=>inMode(x,mode)&&(!only||fav.has(x.industry))&&match(x,q)).sort((a,b)=>num(a[k])==null?num(b[k])==null?0:1:num(b[k])==null?-1:dir*(a[k]-b[k])||(+b.freq - +a.freq)||a.industry.localeCompare(b.industry));
+ topView(q);
+ const simple=!q&&!only&&mode===0&&!!$('home').innerHTML
+ $('detail').hidden=simple
+ if(!simple)$('advanced').open=visible.length!==1||!q
+ if(simple&&$('advanced').open)$('detail').hidden=false
  if(!visible.includes(chosen))chosen=visible[0];
  $('count').textContent='显示 '+visible.length+' / '+rows.length+' 个行业';
  $('table').innerHTML=visible.map((x,i)=>'<tr tabindex="0" data-i="'+i+'" class="'+(x===chosen?'sel':'')+'"><td>'+(fav.has(x.industry)?'★ ':'')+esc(x.name)+'</td><td><b>'+frac(x.adjusted)+'</b></td><td>'+windowText(x.f)+'</td><td>'+rankText(x,'pb')+'</td><td>'+rankText(x,'pe')+'</td><td><span class="tag '+(x.pick?'':'grey')+'">'+state(x)+'</span></td></tr>').join('')||'<tr><td colspan="6">没有符合条件的行业。可切换到「有一年预测」或「全部行业」。</td></tr>';detail()
@@ -72,33 +155,35 @@ function detail(){
  let x=chosen,f=x?.f,t=x?.tech;
  if(!x){$('detail').textContent='选择行业后查看详情';return}
  $('detail').innerHTML='<div class="line"><h2>'+esc(x.name)+'</h2><small>'+esc(x.industry)+'</small><button class="push" id="save">'+(fav.has(x.industry)?'★ 已自选':'☆ 加自选')+'</button></div>'+
+ evidence(x)+
  (f?'<div class="note"><b>一年内经营反转 · '+state(x)+'</b>'+
  stats([['校准估计',frac(f.adjusted)],['历史基准',frac(f.prior_rate)],['超出基准',fmt(100*(f.adjusted-f.prior_rate),' pp')]])+
  '命中样本确认窗口　<b>'+windowText(f)+'</b><br>相似样本命中 '+fmt(f.hits,'',0)+' / '+fmt(f.neighbors,'',0)+'（'+frac(f.freq)+'），校准权重 '+frac(f.weight)+'。窗口取命中样本中间 50%，按季度末标记，财报披露更晚。<br><small>估计的是经营改善。模型与历史基准的误差见历史检验，小幅差异请谨慎解读。</small></div>':
  '<p class="note">'+(num(x.delta)>0?'当季净利率同比已改善，不纳入本轮反转预测。':'缺少足够可比的历史财报或配对公司，不给出反转估计。')+'</p>')+
+ scenario(x)+
  stats([['PB 中位数',fmt(x.pb)],['十年 PB 分位',rankText(x,'pb')],['破净率',pct(x.below_book_pct)],['PE 中位数',fmt(x.pe)],['十年 PE 分位',rankText(x,'pe')],['负 PE 占比',pct(x.negative_pe_pct)]])+
  '<small>有效月数不足 120 时仅显示覆盖。2021 年 7 月前按分类切换日回溯，存在幸存者偏差。</small><details open><summary>PB 月度走势</summary>'+chart(x)+'</details><details><summary>PE 月度走势</summary>'+chart(x,2)+'</details><hr><h2>当季经营数据 · '+fmt(x.paired,' 家',0)+'</h2>'+
- stats([['单季净利率',pct(x.margin0)],['同比变化',fmt(x.delta,' pp')],['增利面',pct(x.breadth)],['营收同比',pct(x.yoy)],['账面存货同比',pct(x.INVENTORY_yoy)],['购建支出同比',pct(x.CONSTRUCT_LONG_ASSET_yoy)]])+
+ stats([['单季净利率',pct(x.margin0)],['同比变化',fmt(x.delta,' pp')],['增利面',pct(x.breadth)],['营收同比',pct(x.yoy)],['账面存货同比',pct(+x.INVENTORY_n>=Math.max(5,.8*x.n)?x.INVENTORY_yoy:null)],['购建支出同比',pct(+x.CONSTRUCT_LONG_ASSET_n>=Math.max(5,.8*x.n)?x.CONSTRUCT_LONG_ASSET_yoy:null)]])+
  '<h2>单季利润敏感性</h2><div class="line">净利率变化 <input style="width:42%" id="slide" aria-label="净利率变化" type="range" min="-5" max="5" step=".5" value="1"><b id="pp"></b></div><p id="profit"></p>'+
  (yes(t?.eligible)?'<small>代表股 '+esc(t.code)+'　52 周振幅 '+pct(t.range52)+'　回撤 '+pct(t.drawdown)+'<br>代表股十年周成交量分位　'+(num(t.volume_rank)==null?'样本不足':pct(t.volume_rank))+' · 截至 '+esc(t.week)+'</small>':'<small>代表股周线证据不足</small>')+'<button id="back">返回列表</button>';
  $('save').onclick=()=>{let k=x.industry;fav.has(k)?fav.delete(k):fav.add(k);try{localStorage.setItem('sz-fav',JSON.stringify([...fav]))}catch{}render()};
- $('slide').oninput=()=>{let p=+$('slide').value;$('pp').textContent=p+' pp';$('profit').textContent='收入不变，利润变化 '+(num(x.sales_yi)==null?'—':fmt(x.sales_yi*p/100,' 亿元'))};$('slide').oninput();$('back').onclick=()=>$('list').scrollIntoView()
+ $('slide').oninput=()=>{let p=+$('slide').value;$('pp').textContent=p+' pp';$('profit').textContent='收入不变，利润变化 '+(num(x.sales_yi)==null?'—':fmt(x.sales_yi*p/100,' 亿元'))};$('slide').oninput();$('back').onclick=()=>{reset();$('searchbar').scrollIntoView()}
 }
 $('audit').onclick=()=>{
  let a=data.evaluation,sum=k=>a.reduce((s,r)=>s+Number(r[k]),0),avg=k=>sum(k)/a.length;
  $('report').innerHTML='<h2>历史检验</h2><p>前十名按历史类比频率排序，命中要求未来四季内连续两季净利率同比改善。检验对象是经营修复，未测算交易收益。</p>'+
- (a.length?stats([['检验起点',a.length],['前十命中',sum('hits')+' / '+sum('top_n')],['同期平均',frac(avg('base'))],['原始 Brier',fmt(avg('brier'),'',5)],['校准 Brier',fmt(avg('calibrated_brier'),'',5)],['基准 Brier',fmt(avg('baseline_brier'),'',5)]])+'<p class="note">Brier 越低越好。严格时点审计受限 '+data.vintage.filter(r=>r.status==='blocked').length+' / '+data.vintage.length+' 期。财报修订、退市缺样和重叠窗口会影响结果，历史频数不能当作未来胜率。</p>':'没有历史记录。')+
- '<hr><h2>筛选规则</h2><p>默认候选按校准估计排序。基准是已走完预测期的未改善样本命中率。校准将 50 个近邻的命中率向基准收缩，权重只由更早已完成样本确定。低估值子集额外要求 PB ≤ 1.5、分位 ≤ 20%、负 PE 占比 ≥ 25%，至少 5 家可比公司且覆盖 ≥ 80%。利润率同比和环比均上升、至少半数公司增利为修复。剔除增利额最大公司后利润率仍改善为稳健修复。</p><small>pp 代表百分点。来源包括东方财富、申万行业分类及腾讯周线。</small>';$('modal').showModal()
+ (a.length?stats([['检验起点',a.length],['前十命中',sum('hits')+' / '+sum('top_n')],['同期平均',frac(avg('base'))],['原始 Brier',fmt(avg('brier'),'',5)],['校准 Brier',fmt(avg('calibrated_brier'),'',5)],['基准 Brier',fmt(avg('baseline_brier'),'',5)]])+(a.every(x=>num(x.legacy_brier)!=null)?'<p>同一批季度，旧模型 Brier '+fmt(avg('legacy_brier'),'',5)+'。历史检验只覆盖概率模型，未验证证据评分或情景收益。</p>':'')+'<p class="note">Brier 越低越好。严格时点审计受限 '+data.vintage.filter(r=>r.status==='blocked').length+' / '+data.vintage.length+' 期。财报修订、退市缺样和重叠窗口会影响结果，历史频数不能当作未来胜率。</p>':'没有历史记录。')+
+ '<hr><h2>筛选规则</h2><p>首页最多三项，优先重点研究，再按证据分排序。重点研究需通过低估值筛选、证据齐全、总分至少 70、供需各两项达标，且产量或仓单支持。下方候选表按校准估计排序，含暂缓行业。基准是已走完预测期的未改善样本命中率。校准将 50 个近邻的命中率向基准收缩，权重只由更早已完成样本确定。低估值子集额外要求 PB ≤ 1.5、分位 ≤ 20%、负 PE 占比 ≥ 25%，至少 5 家可比公司且覆盖 ≥ 80%。利润率同比和环比均上升、至少半数公司增利为修复。剔除增利额最大公司后利润率仍改善为稳健修复。</p><small>pp 代表百分点。来源包括东方财富、申万行业分类及腾讯周线。</small>';$('modal').showModal()
 };
 $('close').onclick=()=>$('modal').close();
-$('table').onclick=e=>{let r=e.target.closest('[data-i]');if(r){chosen=visible[+r.dataset.i];render();if(innerWidth<=970)$('detail').scrollIntoView()}};
+$('table').onclick=e=>{let r=e.target.closest('[data-i]');if(r){chosen=visible[+r.dataset.i];render();$('detail').hidden=false;$('detail').scrollIntoView()}};
 $('table').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
-$('cards').onclick=e=>{let b=e.target.closest('button');if(b){mode=+b.dataset.mode;render();$('scroll').scrollTop=0}};
-$('star').onclick=()=>{only=!only;render()};$('query').oninput=()=>{mode=$('query').value.trim()?3:0;render();$('scroll').scrollTop=0};$('order').onchange=()=>{render();$('scroll').scrollTop=0};$('reset').onclick=reset;
+$('cards').onclick=e=>{let b=e.target.closest('button');if(b){only=false;$('query').value='';mode=+b.dataset.mode;render();$('scroll').scrollTop=0}};
+$('star').onclick=()=>{only=!only;mode=only?3:0;$('query').value='';render()};$('query').oninput=()=>{only=false;mode=$('query').value.trim()?3:0;render();$('scroll').scrollTop=0};$('order').onchange=()=>{render();$('scroll').scrollTop=0};$('reset').onclick=reset;
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let prev=data;try{init(JSON.parse(await e.target.files[0].text()));localView=true}catch{if(prev&&prev!==data)init(prev);alert('请使用新版 dashboard.py 生成的十年口径快照')}e.target.value=''};
 $('export').onclick=()=>{
- let a=document.createElement('a'),lines=[['行业代码','行业','研究日','一年反转估计%','历史基准%','确认起点','确认终点','预测状态','PB','十年PB分位%','PB有效月','PE','十年PE分位%','PE有效月','负PE占比%','近邻命中','近邻总数'],...visible.map(x=>[x.industry,x.name,data.updated,x.f?fmt(x.adjusted*100):'',x.f?fmt(x.f.prior_rate*100):'',x.f?.window_start,x.f?.window_end,state(x),x.pb,x.pb_percentile,x.pb_months,x.pe,x.pe_percentile,x.pe_months,x.negative_pe_pct,x.f?.hits,x.f?.neighbors])];
+ let a=document.createElement('a'),lines=[['行业代码','行业','研究日','一年反转估计%','历史基准%','确认起点','确认终点','预测状态','PB','十年PB分位%','PB有效月','PE','十年PE分位%','PE有效月','负PE占比%','近邻命中','近邻总数','证据分','暂缓原因','待验证','ETF','营收前二'],...visible.map(x=>[x.industry,x.name,data.updated,x.f?fmt(x.adjusted*100):'',x.f?fmt(x.f.prior_rate*100):'',x.f?.window_start,x.f?.window_end,state(x),x.pb,x.pb_percentile,x.pb_months,x.pe,x.pe_percentile,x.pe_months,x.negative_pe_pct,x.f?.hits,x.f?.neighbors,x.info?.score,x.info?.veto.join("、"),x.info?.checks.join("、"),x.info?.etf,x.info?.leaders.map(a=>a.code).join("、")])];
  let csv=lines.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+@\s-]/.test(s)&&!Number.isFinite(+s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}).join(',')).join('\r\n');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='守拙号-'+data.day+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };

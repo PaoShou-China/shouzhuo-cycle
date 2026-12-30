@@ -352,6 +352,7 @@ def refresh(a):
         raise ValueError("联网更新仅允许今日")
     a.fin = dest / "fin"
     download(a.fin, a.quarter, 32, a.day, False)
+    signals.statements(dest/"statements",a.fin,a.quarter,a.day)
     a.classes = dest / "classes"
     call("bridge", "history", "sh", "sz", "--day", a.day, "--out", dest / "classes")
     call("universe", "--bridge", dest / "classes", "--out", dest / "market")
@@ -610,6 +611,26 @@ def main():
     if not tech.empty:
         save("technical", tech.rename_axis("code").reset_index())
     save("review", review(a.archive, frame, t))
+    from feeds import read, table
+    import desk
+    if a.raw and (a.raw.parent/"macro.csv").exists():
+        output=[r for r in read(a.raw.parent/"macro.csv") if r["series"]=="output_yoy" and r["available_cn"][:10]<=a.day]
+        if output:table(out/"macro.csv",output)
+    def records(key):
+        file=out/(key+".csv")
+        return read(file) if file.exists() else []
+    view=dict(updated=a.day,day=day,rows=records("screen"),**{k:records(k) for k in
+                ("forecast","leaders","representatives","macro","receipts")})
+    desk.build(view)
+    results=[]
+    for row in view["rows"]:
+        key=row["industry"]
+        item=view["desk"]["rows"][key]
+        results.append(dict(industry=key,name=row["name"],grade=item["grade"],score=item["score"],
+            quality=item["quality"],etf=item["etf"],leaders=" / ".join(x["code"] for x in item["leaders"]),
+            **{k:" / ".join(item[k]) for k in ("why","risks","checks","veto","gaps")},
+            **{"profit_"+str(i):c["profit"] for i,c in enumerate(item["scenario"]["cases"])}))
+    table(out/"desk.csv",results)
     if a.map:
         if a.watch and "basis" in tech:
             tech = tech[tech.basis.isin(["qfqweek", "em_qfq", "total_return"])]
@@ -629,7 +650,7 @@ def main():
 
     frozen = out / "frozen"
     frozen.mkdir()
-    inputs = [a.db, *a.fin.glob("ytd-*.csv")]
+    inputs = [a.db, *a.fin.glob("ytd-*.csv"), *a.fin.glob("physical-*.json")]
     if a.classes:
         inputs.extend(a.classes / k for k in ["history.csv", "sh.csv", "sz.csv"])
     for f in inputs:

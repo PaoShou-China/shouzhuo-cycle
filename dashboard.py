@@ -42,7 +42,7 @@ def build(run,out):
         if hashlib.sha256(db.read_bytes()).hexdigest()!=meta['frozen_hashes'][db.name]:raise ValueError(db)
         with sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True) as c:
             hist=tenyear.history(c,meta['price_day'])
-    data=dict(rows=rows,hist=hist,day=meta['price_day'],quarter=meta['quarter'],**{n:read(n) for n in ('forecast','evaluation','representatives','receipts','vintage','leaders')})
+    data=dict(rows=rows,hist=hist,day=meta['price_day'],quarter=meta['quarter'],**{n:read(n) for n in ('forecast','evaluation','representatives','receipts','vintage','leaders','macro')})
     data["updated"]=meta["as_of"]
     annotate(data)
     import desk
