@@ -30,7 +30,7 @@ summary{cursor:pointer;font-weight:600;padding:9px 0}
 #scope{font-size:13px;margin-top:4px}#updates summary{color:#315b52}
 @media(max-width:900px){#home{grid-template-columns:1fr;gap:8px}#home button{padding:14px;gap:5px}#home strong{font-size:18px}#home .next{padding-top:6px}#searchbar{gap:6px}#query{width:100%}#meta{margin-left:0}#home[hidden]{display:none}}
 </style>
-<header><nav><svg width="35" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#72dbb6" stroke-width="2"/><path d="M2 20 Q10 5 18 20 T34 16" stroke="#72dbb6" stroke-width="3" fill="none"/></svg><strong>守拙号</strong><span>行业周期研究</span><button class="push" id="audit">历史检验</button><button id="load">查看本地快照</button><input hidden type=file id="file" accept=".json"></nav></header>
+<header><nav><svg width="35" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#72dbb6" stroke-width="2"/><path d="M2 20 Q10 5 18 20 T34 16" stroke="#72dbb6" stroke-width="3" fill="none"/></svg><strong>守拙号</strong><span>行业周期研究</span><button class="push" id="audit">历史检验</button><button id="load">本地快照</button><input hidden type=file id="file" accept=".json"></nav></header>
 <main><div class="line"><h1>未来一年，哪些行业值得跟踪？</h1><span class="tag" id="date"></span><small id="meta" class="push"></small></div>
 <div id="demo"></div>
 <div class="line" id="searchbar"><input type="search" id="query" placeholder="查行业、公司或代码，如生猪、PVC、600313" aria-label="行业搜索"><button id="star">☆ 我的关注</button><button id="reset">回到首页</button></div>
@@ -76,16 +76,16 @@ const match=(x,q)=>{
  return [x.name,x.industry,x.info?.etf,...(x.info?.leaders||[]).flatMap(a=>[a.name,a.code])].some(a=>a&&a.includes(alias))
 }
 function topView(q){
- const desk=data.desk, list=rows.filter(x=>['重点研究','观察'].includes(x.info?.grade)&&x.pick&&!x.info.veto.length)
+ const desk=data.desk, list=rows.filter(x=>['重点研究','观察'].includes(x.info?.grade)&&x.pick&&x.info.quality!=='不足'&&!x.info.veto.length)
  list.sort((a,b)=>Number(b.info.grade==='重点研究')-Number(a.info.grade==='重点研究')||b.info.score-a.info.score||b.adjusted-a.adjusted||a.industry.localeCompare(b.industry))
  const main=list.filter(x=>x.info.grade==='重点研究').length
  const stale=!builtin&&!localView&&Date.now()-Date.parse(data.day+'T16:00:00Z')>5*86400000
  const show=q||only||mode!==0||stale?[]:list.slice(0,3)
- $('brief').textContent=q||only?'找到 '+visible.length+' 个行业'+(visible.length?'，下方可查看详情':'，可清空搜索或添加关注'):stale?'行情过期，暂停首页筛选':!desk?'旧版快照，仅展示基础筛选':mode!==0?labels[mode]+' · '+visible.length+' 个行业':
- '已查 '+rows.length+' 个行业 · '+(main?main+' 个达到重点研究标准':'暂无行业达到重点研究标准')+(show.length?'，先看这 '+show.length+' 条线索':'')
+ $('brief').textContent=q||only?'找到 '+visible.length+' 个行业'+(visible.length?'，下方可查看详情':only?'。搜索行业后，点「加自选」即可关注。':'。试试输入行业简称或六位代码。'):stale?'行情过期，暂停首页筛选':!desk?'旧版快照，仅展示基础筛选':mode!==0?labels[mode]+' · '+visible.length+' 个行业':
+ '已查 '+rows.length+' 个行业 · '+(main?main+' 个达到重点研究标准':'暂无行业达到重点研究标准')+(show.length?'，先看这 '+show.length+' 条线索':'。暂无证据足够的观察项，可以直接搜索行业。')
  const ev=data.evaluation
- const weak=!ev.length||ev.reduce((s,a)=>s+Number(a.baseline_brier)-Number(a.calibrated_brier),0)<0.0001*ev.length
- $('trust').textContent=(weak?'历史检验尚未显示模型明显优于基准。':'')+'按证据评分选取线索。窗口指连续两季净利率同比改善的确认时间，无法预测股价底部。'
+ const diff=ev.length?ev.reduce((s,a)=>s+Number(a.baseline_brier)-Number(a.calibrated_brier),0)/ev.length:0
+ $('trust').textContent=(diff<=0?'历史检验未优于基准。':'历史误差比基准低 '+fmt(diff,'',5)+'，优势尚待验证。')+'按证据评分选取线索。窗口指连续两季净利率同比改善的确认时间，无法预测股价底部。'
  $('home').innerHTML=show.map(x=>{
   const a=x.info
   return '<button data-go="'+x.industry+'" class="'+(chosen===x?'current':'')+'"><span class="line"><strong>'+esc(x.name)+'</strong><span class="push tag">'+state(x)+'</span></span><b>'+windowText(x.f)+' · 可能确认</b><span>'+esc(a.why.slice(0,2).join('，')||'经营改善待验证')+'</span><small>留意　'+esc(a.risks[0]||(a.gaps.length?'缺少'+a.gaps[0]:'历史样本有限'))+'</small><span class="next">下一步　'+esc(a.checks[0])+' →</span></button>'
@@ -105,10 +105,12 @@ function evidence(x){
  const real=Object.entries(a.physical).map(([k,p])=>esc(p.label)+' '+(k==='output'?'产量同比':'仓单近 20 期变化')+' '+pct(p.value)+'（'+esc(p.day)+'）').join('，')
  const why=a.why.join('，')||'尚无达标项'
  const stop=a.veto.join('，')
+ const changes=data.desk.events.find(e=>e.industry===x.industry)
+ const news=changes?'<p>较 '+esc(data.desk.compare)+'　'+esc(changes.items.join('，'))+'</p>':''
  return '<p><span class="tag">'+state(x)+'</span>　数据覆盖'+esc(a.quality)+'</p>'+
- (stop?'<p class="note warn">暂缓原因　'+esc(stop)+'</p>':'')+
+ news+(stop?'<p class="note warn">暂缓原因　'+esc(stop)+'</p>':'')+
  '<p><b>支持</b>　'+esc(a.why.slice(0,3).join('，')||'暂无')+'</p><p><b>风险</b>　'+esc(a.risks.slice(0,2).join('，')||'需留意需求变化')+'</p>'+
- '<p><b>再看什么</b>　'+esc(a.checks.slice(0,2).join('，'))+'</p>'+
+ '<p><b>再看什么</b>　'+esc(stop?'先复核暂缓原因，再评估经营变化':a.checks.slice(0,2).join('，'))+'</p>'+
  (real?'<p>'+real+'。相关产品仅作旁证。</p>':'')+
  '<small>缺失项　'+esc(a.gaps.join('、')||'无')+'</small><details><summary>证据评分 '+fmt(a.score,' / 100',1)+' · 查看依据</summary>'+
  a.parts.map(p=>esc(p.name)+'　'+fmt(p.points,'',1)+' / '+fmt(p.weight,'',0)+' 分（满足 '+fmt(p.hit,'',0)+' / '+fmt(p.known,'',0)+' 项）').join('<br>')+
@@ -117,8 +119,8 @@ function evidence(x){
 function scenario(x){
  const a=x.info
  if(!a)return ''
- return '<hr><h2>经营变化能带来多大弹性？</h2><table class="cases"><thead><tr><th>情景</th><th>营收</th><th>净利率变化</th><th>利润增减<br>亿元</th><th>估值情景<br>价格变动</th></tr></thead><tbody>'+
- a.scenario.cases.map(c=>'<tr><td>'+esc(c.label)+'</td><td>'+fmt(c.sales,'%',0)+'</td><td>'+fmt(c.margin,' 点',0)+'</td><td>'+fmt(c.profit)+'</td><td>'+pct(c.price)+'</td></tr>').join('')+
+ return '<hr><h2>经营变化能带来多大弹性？</h2><table class="cases"><thead><tr><th>情景</th><th>营收</th><th>净利率变化<br>百分点</th><th>利润增减<br>亿元</th><th>估值情景<br>价格变动</th></tr></thead><tbody>'+
+ a.scenario.cases.map(c=>'<tr><td>'+esc(c.label)+'</td><td>'+fmt(c.sales,'%',0)+'</td><td>'+fmt(c.margin,'',0)+'</td><td>'+fmt(c.profit)+'</td><td>'+pct(c.price)+'</td></tr>').join('')+
  '</tbody></table><small>以本季可比企业为基准，净利率用百分点。价格独立假设每股净资产变动 −5%、0、+5%，PB 变动 −20%、0、+20%。这是压力测试，不能当作预期收益。</small>'+
  (a.scenario.half!=null?'<p>若净资产不变，PB 向十年中位数走完一半，对应价格变化 '+pct(a.scenario.half)+'。</p>':'')+
  (num(x.delta)<0&&num(x.sales_yi)>0?'<p>如果营收不变，净利率回到去年同期，单季利润需增加 <b>'+fmt(-x.delta*x.sales_yi/100,' 亿元')+'</b>。</p>':'')+
@@ -133,7 +135,7 @@ function render(){
  let q=$('query').value.trim(),k=$('order').value,dir=k.endsWith('_percentile')?1:-1;
  visible=rows.filter(x=>inMode(x,mode)&&(!only||fav.has(x.industry))&&match(x,q)).sort((a,b)=>num(a[k])==null?num(b[k])==null?0:1:num(b[k])==null?-1:dir*(a[k]-b[k])||(+b.freq - +a.freq)||a.industry.localeCompare(b.industry));
  topView(q);
- const simple=!q&&!only&&mode===0&&!!$('home').innerHTML
+ const simple=!q&&!only&&mode===0&&!!data.desk
  $('detail').hidden=simple
  if(!simple)$('advanced').open=visible.length!==1||!q
  if(simple&&$('advanced').open)$('detail').hidden=false
@@ -173,7 +175,7 @@ $('audit').onclick=()=>{
  let a=data.evaluation,sum=k=>a.reduce((s,r)=>s+Number(r[k]),0),avg=k=>sum(k)/a.length;
  $('report').innerHTML='<h2>历史检验</h2><p>前十名按历史类比频率排序，命中要求未来四季内连续两季净利率同比改善。检验对象是经营修复，未测算交易收益。</p>'+
  (a.length?stats([['检验起点',a.length],['前十命中',sum('hits')+' / '+sum('top_n')],['同期平均',frac(avg('base'))],['原始 Brier',fmt(avg('brier'),'',5)],['校准 Brier',fmt(avg('calibrated_brier'),'',5)],['基准 Brier',fmt(avg('baseline_brier'),'',5)]])+(a.every(x=>num(x.legacy_brier)!=null)?'<p>同一批季度，旧模型 Brier '+fmt(avg('legacy_brier'),'',5)+'。历史检验只覆盖概率模型，未验证证据评分或情景收益。</p>':'')+'<p class="note">Brier 越低越好。严格时点审计受限 '+data.vintage.filter(r=>r.status==='blocked').length+' / '+data.vintage.length+' 期。财报修订、退市缺样和重叠窗口会影响结果，历史频数不能当作未来胜率。</p>':'没有历史记录。')+
- '<hr><h2>筛选规则</h2><p>首页最多三项，优先重点研究，再按证据分排序。重点研究需通过低估值筛选、证据齐全、总分至少 70、供需各两项达标，且产量或仓单支持。下方候选表按校准估计排序，含暂缓行业。基准是已走完预测期的未改善样本命中率。校准将 50 个近邻的命中率向基准收缩，权重只由更早已完成样本确定。低估值子集额外要求 PB ≤ 1.5、分位 ≤ 20%、负 PE 占比 ≥ 25%，至少 5 家可比公司且覆盖 ≥ 80%。利润率同比和环比均上升、至少半数公司增利为修复。剔除增利额最大公司后利润率仍改善为稳健修复。</p><small>pp 代表百分点。来源包括东方财富、申万行业分类及腾讯周线。</small>';$('modal').showModal()
+ '<hr><h2>筛选规则</h2><p>首页排除数据覆盖不足项，最多三项，优先重点研究，再按证据分排序。重点研究需通过低估值筛选、证据齐全、总分至少 70、供需各两项达标，且产量或仓单支持。下方候选表按校准估计排序，含暂缓行业。基准是已走完预测期的未改善样本命中率。校准将 50 个近邻的命中率向基准收缩，权重只由更早已完成样本确定。低估值子集额外要求 PB ≤ 1.5、分位 ≤ 20%、负 PE 占比 ≥ 25%，至少 5 家可比公司且覆盖 ≥ 80%。利润率同比和环比均上升、至少半数公司增利为修复。剔除增利额最大公司后利润率仍改善为稳健修复。</p><small>pp 代表百分点。来源包括东方财富、申万行业分类及腾讯周线。</small>';$('modal').showModal()
 };
 $('close').onclick=()=>$('modal').close();
 $('table').onclick=e=>{let r=e.target.closest('[data-i]');if(r){chosen=visible[+r.dataset.i];render();$('detail').hidden=false;$('detail').scrollIntoView()}};
